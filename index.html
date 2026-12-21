@@ -575,8 +575,8 @@ function solve(P,occ,S,colOf,q0,cap,r){
   }
   return true;
 }
-function genLevel(L,force){
-  const r=mulberry(L*7919+13);
+function genLevel(L,force,salt=0){
+  const r=mulberry(L*7919+13+salt*104729);
   const hard=L%5===0,super_=L%10===0;
   const s=Math.min(5,3+Math.floor((L-1)/6));
   const si=force!==undefined?force:L===1?0:1+((L-2)%(SHAPES.length-1));
@@ -592,7 +592,7 @@ function genLevel(L,force){
     const order=simulate(pieces,S,occ,r);if(!order)continue;
     best={pieces,occ,S,order};
   }
-  if(!best){if(force===1)throw new Error('niveau impossible');return genLevel(L,1)}
+  if(!best){if(force===1)throw new Error('niveau impossible');return genLevel(L,1,salt)}
   const {pieces,occ,S,order}=best;
   const groups=S.length/3;
   const nC=Math.min(PAL.length,groups,3+Math.floor((L-1)/3)+(hard?1:0)+(super_?1:0));
@@ -618,7 +618,9 @@ function genLevel(L,force){
     if(gap<bestGap){bestGap=gap;pick={colOf,q,rate}}
     if(gap===0)break;
   }
-  if(!pick){const colOf=new Array(S.length);order.forEach((sid,k)=>colOf[sid]=base[Math.floor(k/3)]);pick={colOf,q:base.slice(),rate:1}}
+  if(!pick){const colOf=new Array(S.length);order.forEach((sid,k)=>colOf[sid]=base[Math.floor(k/3)]);pick={colOf,q:base.slice(),rate:1};
+    // garantie : un niveau doit toujours être faisable, sinon on en génère une autre variante
+    if(!solve(pieces,occ,S,colOf,pick.q,cap,null)&&salt<8)return genLevel(L,force,salt+1)}
   S.forEach((s,i)=>s.col=pick.colOf[i]);
   const gc=pick.q;
   let ctr;
