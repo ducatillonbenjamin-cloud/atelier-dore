@@ -420,16 +420,19 @@ function genLevel(L,force){
 
 
 /* ---------- Décors : un paysage par niveau ---------- */
-const DECORS=['Lac de Côme','Chalet dans les Alpes','Lavandes de Provence','Venise à l\'heure bleue','Toits de Paris','Jardin de Kyoto','Highlands écossais','Riviera française','Santorin','Manhattan by night','Lac de Braies','Château de Chenonceau','Collines de Toscane','Mont-Saint-Michel','Maldives','Fjord sous les aurores','Riad de Marrakech','Rizières de Bali','Pont Charles à Prague','Camp dans le Sahara','Positano','Hallstatt sous la neige','Patagonie','Jardins de Versailles'];
+const DECORS=['Lac de Côme','Chalet dans les Alpes','Lavandes de Provence','Venise à l\'heure bleue','Toits de Paris','Jardin de Kyoto','Highlands écossais','Riviera française','Santorin','Manhattan by night','Lac de Braies','Château de Chenonceau','Collines de Toscane','Mont-Saint-Michel','Maldives','Fjord sous les aurores','Riad de Marrakech','Rizières de Bali','Pont Charles à Prague','Camp dans le Sahara','Positano','Hallstatt sous la neige','Patagonie','Jardins de Versailles','Salon bourgeois parisien','Salon de musique Art déco','Bibliothèque de château','Gare à l\'époque de la vapeur'];
+// décors assortis à chaque objet (numéros des images bg/N.jpg)
+const MODEL_BG={'Voiture de collection':[8,13,1],'Avion biplan':[7,3,23],'Chiffonnier à tiroirs':[25,12,24],'Locomotive à vapeur':[28,2,22],'Yacht de la Riviera':[21,9,15],'Gramophone':[26,4,5],'Horloge comtoise':[27,12,19],'Malle de voyage':[20,17,28]};
+const decorIdx=L=>{if(isModelLvl(L)){const k=modelIdx(L),m=MODELS[k%MODELS.length],l=MODEL_BG[m.n];if(l)return l[Math.floor(k/MODELS.length)%l.length]}return (L-1)%24+1};
 let bgL=0,bgTop=0;
-const bgUrl=L=>`bg/${(L-1)%DECORS.length+1}.jpg`;
+const bgUrl=L=>`bg/${decorIdx(L)}.jpg`;
 function changeBG(L){
   if(bgL===L)return;bgL=L;
   const layers=[$('bgA'),$('bgB')],next=layers[1-bgTop],cur=layers[bgTop],url=bgUrl(L),img=new Image();
   img.onload=img.onerror=()=>{next.style.backgroundImage=`url("${url}")`;next.classList.add('on');cur.classList.remove('on');bgTop=1-bgTop;const pre=new Image();pre.src=bgUrl(L+1)};
   img.src=url;
 }
-const decorName=L=>DECORS[(L-1)%DECORS.length];
+const decorName=L=>DECORS[decorIdx(L)-1];
 
 /* ---------- Rendu 3D ---------- */
 const cv=$('c');
