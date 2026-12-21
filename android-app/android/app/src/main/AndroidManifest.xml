@@ -25,8 +25,8 @@
 
         </activity>
 
-        <!-- AdMob : identifiant d'appli de TEST de Google, à remplacer par celui de l'appli Atelier Doré dans AdMob -->
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
+        <!-- AdMob : identifiant de l appli Atelier Doré dans AdMob -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7507196575734626~5866777914"/>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

@@ -25,7 +25,11 @@ jobs:
         run: |
           cd android-app/android
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease assembleDebug
+          ./gradlew --no-daemon bundleRelease
+          # APK de test : pubs de TEST Google (jamais de clics sur de vraies pubs pendant les essais)
+          sed -i "s|const ADS_CONF={[^}]*};/\*ADS_REAL\*/|const ADS_CONF={rewarded:'',interstitial:''};|" app/src/main/assets/public/index.html
+          grep -c "ADS_REAL" app/src/main/assets/public/index.html || true
+          ./gradlew --no-daemon assembleDebug
       - name: Ranger les fichiers dans la branche « builds »
         run: |
           mkdir -p /tmp/out

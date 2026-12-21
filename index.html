@@ -2477,7 +2477,7 @@ let adCb=null,adT=0;
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const PLUG=NATIVE?window.Capacitor.Plugins:{};
 // Identifiants AdMob : ceux de test de Google tant que les vrais ne sont pas renseignés
-const ADS_CONF={rewarded:'',interstitial:''};
+const ADS_CONF={rewarded:'ca-app-pub-7507196575734626/1262831269',interstitial:'ca-app-pub-7507196575734626/5804711505'};/*ADS_REAL*/
 const ADS_TEST={rewarded:'ca-app-pub-3940256099942544/5224354917',interstitial:'ca-app-pub-3940256099942544/1033173712'};
 const adId=k=>ADS_CONF[k]||ADS_TEST[k],adTesting=k=>!ADS_CONF[k];
 let adsReady=false,canAds=true,privacyNeeded=false;
