@@ -212,7 +212,7 @@ function placeScrews(P,occ,r,hb){
   S.forEach((s,i)=>s.id=i);
   return S;
 }
-function freePath(s,alive,occ){const n=s.n;for(let k=1;k<16;k++){const o=occ.get((s.c[0]+n[0]*k)+','+(s.c[1]+n[1]*k)+','+(s.c[2]+n[2]*k));if(o!==undefined&&alive[o])return false}return true}
+function freePath(s,alive,occ){if(s.p)return !rayHit(mOrigin(s),s.n,occ,alive,s.piece);const n=s.n;for(let k=1;k<16;k++){const o=occ.get((s.c[0]+n[0]*k)+','+(s.c[1]+n[1]*k)+','+(s.c[2]+n[2]*k));if(o!==undefined&&alive[o])return false}return true}
 function simulate(P,S,occ,r){
   const alive=P.map(()=>true),left=P.map(()=>0);S.forEach(s=>left[s.piece]++);
   const rem=new Set(S.map(s=>s.id)),order=[];
@@ -223,6 +223,90 @@ function simulate(P,S,occ,r){
     if(--left[S[i].piece]===0)alive[S[i].piece]=false;
   }
   return order;
+}
+
+
+/* ---------- Objets démontables (un tous les 3 niveaux) ----------
+   Pièce : [type b=bloc c=cylindre, x,y,z, largeur,hauteur,profondeur, matière, axe du cylindre]
+   Matières : 0 noyer 1 acajou 2 chêne 3 laiton 4 ivoire 5 ébène 6 rouge laqué 7 vert anglais 8 bleu nuit 9 chrome */
+const MODELS=[
+ {n:'Voiture de collection',p:[
+  ['b',0,.55,0,5.6,.22,2.0,5],['b',0,1.0,0,5.2,.7,1.9,6],['b',1.6,1.47,0,1.8,.22,1.7,6],['b',-1.9,1.47,0,1.2,.22,1.7,6],
+  ['b',-.4,1.55,0,1.0,.3,1.4,1],['b',.45,1.85,0,.18,.6,1.7,9],['b',-1.2,1.85,0,.18,.6,1.7,6],['b',-.4,2.2,0,1.8,.15,1.8,4],
+  ['b',-.3,1.05,1.02,1.3,.6,.14,6],['b',-.3,1.05,-1.02,1.3,.6,.14,6],
+  ['c',1.8,.5,1.08,.95,.95,.36,5,'z'],['c',1.8,.5,-1.08,.95,.95,.36,5,'z'],['c',-1.8,.5,1.08,.95,.95,.36,5,'z'],['c',-1.8,.5,-1.08,.95,.95,.36,5,'z'],
+  ['c',1.8,.5,1.32,.5,.5,.12,9,'z'],['c',1.8,.5,-1.32,.5,.5,.12,9,'z'],['c',-1.8,.5,1.32,.5,.5,.12,9,'z'],['c',-1.8,.5,-1.32,.5,.5,.12,9,'z'],
+  ['b',2.88,.72,0,.16,.28,2.1,9],['b',-2.88,.72,0,.16,.28,2.1,9],['b',2.66,1.05,0,.14,.55,.9,9],
+  ['c',2.72,1.2,.65,.22,.5,.5,9,'x'],['c',2.72,1.2,-.65,.22,.5,.5,9,'x']]},
+ {n:'Avion à hélice',p:[
+  ['b',0,1.2,0,5.0,.9,.9,8],['c',2.72,1.2,0,.45,.82,.82,9,'x'],['c',3.05,1.2,0,.25,.4,.4,5,'x'],
+  ['b',3.24,1.2,0,.12,2.4,.3,1],['b',3.24,1.2,0,.12,.3,2.4,1],
+  ['b',.4,.95,1.95,1.4,.16,3.0,4],['b',.4,.95,-1.95,1.4,.16,3.0,4],['b',.4,2.2,0,1.4,.16,6.6,4],
+  ['b',.4,1.58,2.7,.28,1.1,.28,5],['b',.4,1.58,-2.7,.28,1.1,.28,5],['b',-.7,1.85,0,1.0,.4,.7,1],
+  ['b',-2.25,2.0,0,.9,1.0,.18,8],['b',-2.25,1.32,0,.8,.14,2.3,4],
+  ['b',1.0,.5,.45,.25,.6,.25,5],['b',1.0,.5,-.45,.25,.6,.25,5],['c',1.0,.22,.62,.5,.5,.22,5,'z'],['c',1.0,.22,-.62,.5,.5,.22,5,'z']]},
+ {n:'Chiffonnier à tiroirs',p:[
+  ['b',-1.55,2.0,0,.22,4.0,2.0,1],['b',1.55,2.0,0,.22,4.0,2.0,1],['b',0,4.12,0,3.6,.22,2.2,1],['b',0,-.12,0,3.6,.22,2.2,5],['b',0,2.0,-.95,2.9,4.0,.12,0],
+  ['b',0,.7,0,2.8,1.1,1.75,2],['b',0,.7,1.0,2.95,1.15,.14,1],['c',0,.7,1.17,.38,.38,.2,3,'z'],
+  ['b',0,2.0,0,2.8,1.1,1.75,2],['b',0,2.0,1.0,2.95,1.15,.14,1],['c',0,2.0,1.17,.38,.38,.2,3,'z'],
+  ['b',0,3.3,0,2.8,1.1,1.75,2],['b',0,3.3,1.0,2.95,1.15,.14,1],['c',0,3.3,1.17,.38,.38,.2,3,'z'],
+  ['b',-1.5,-.5,.85,.32,.5,.32,5],['b',1.5,-.5,.85,.32,.5,.32,5],['b',-1.5,-.5,-.85,.32,.5,.32,5],['b',1.5,-.5,-.85,.32,.5,.32,5]]},
+ {n:'Locomotive à vapeur',p:[
+  ['b',0,.72,0,5.6,.26,1.6,5],['c',.8,1.6,0,3.2,1.4,1.4,7,'x'],['c',2.52,1.6,0,.3,1.45,1.45,5,'x'],
+  ['c',2.0,2.7,0,.5,.8,.5,5,'y'],['c',.8,2.45,0,.6,.4,.6,3,'y'],['b',-1.6,1.9,0,1.6,1.8,1.7,7],['b',-1.6,2.9,0,1.95,.16,1.95,5],
+  ['c',-1.6,.55,.95,.95,.95,.26,6,'z'],['c',0,.55,.95,.95,.95,.26,6,'z'],['c',1.6,.55,.95,.95,.95,.26,6,'z'],
+  ['c',-1.6,.55,-.95,.95,.95,.26,6,'z'],['c',0,.55,-.95,.95,.95,.26,6,'z'],['c',1.6,.55,-.95,.95,.95,.26,6,'z'],
+  ['b',0,.58,1.15,3.4,.14,.12,3],['b',0,.58,-1.15,3.4,.14,.12,3],['b',2.98,.48,0,.42,.38,1.4,6]]},
+ {n:'Yacht de Monaco',p:[
+  ['b',0,.55,0,6.0,.8,2.0,4],['b',0,.02,0,5.0,.3,1.0,8],['b',0,1.02,0,5.6,.16,1.9,2],['b',-.5,1.5,0,2.4,.8,1.4,4],
+  ['b',-.5,1.98,0,2.6,.14,1.6,1],['c',.9,3.1,0,.32,3.9,.32,3,'y'],['b',.1,3.0,0,1.5,3.0,.1,4],
+  ['b',0,1.28,.92,5.0,.22,.1,9],['b',0,1.28,-.92,5.0,.22,.1,9],['b',3.05,.9,0,.3,.32,.7,9],['b',-2.95,1.3,0,.25,.4,1.2,1]]},
+ {n:'Gramophone',p:[
+  ['b',0,.5,0,3.0,1.0,3.0,1],['b',0,1.06,0,3.2,.12,3.2,3],['c',0,1.22,0,2.4,.18,2.4,5,'y'],['c',0,1.34,0,.8,.08,.8,6,'y'],
+  ['c',1.2,1.45,-1.2,.45,.4,.45,3,'y'],['c',1.2,2.0,-1.2,.32,.8,.32,3,'y'],['c',1.0,2.55,-.8,.8,.4,.8,3,'y'],
+  ['c',.7,2.95,-.3,1.4,.4,1.4,3,'y'],['c',.4,3.35,.3,2.2,.4,2.2,3,'y'],['b',1.7,.6,0,.35,.35,.35,3]]},
+ {n:'Horloge comtoise',p:[
+  ['b',0,.3,0,1.8,.6,1.2,1],['b',0,2.0,0,1.4,2.8,1.0,1],['b',0,2.0,.56,1.0,2.2,.12,2],['c',0,1.4,.7,.7,.7,.14,3,'z'],
+  ['b',0,4.2,0,1.8,1.6,1.2,1],['c',0,4.2,.68,1.2,1.2,.14,4,'z'],['b',0,5.15,0,2.0,.3,1.3,3],
+  ['c',-.8,5.5,0,.3,.4,.3,3,'y'],['c',.8,5.5,0,.3,.4,.3,3,'y'],['b',-.8,4.2,.62,.24,1.5,.24,3],['b',.8,4.2,.62,.24,1.5,.24,3]]},
+ {n:'Malle de voyage',p:[
+  ['b',0,.8,0,3.6,1.6,2.0,1],['b',0,1.85,0,3.7,.5,2.1,1],['b',-.9,1.0,1.06,.36,2.0,.08,5],['b',.9,1.0,1.06,.36,2.0,.08,5],
+  ['b',-1.78,1.0,1.0,.3,2.1,.3,3],['b',1.78,1.0,1.0,.3,2.1,.3,3],['b',-1.78,1.0,-1.0,.3,2.1,.3,3],['b',1.78,1.0,-1.0,.3,2.1,.3,3],
+  ['b',0,1.6,1.12,.6,.5,.14,3],['b',-1.95,1.0,0,.14,.32,.8,3],['b',1.95,1.0,0,.14,.32,.8,3]]},
+];
+const AXI={x:0,y:1,z:2};
+function buildModel(def){
+  return def.p.map((q,id)=>{const c=[q[1],q[2],q[3]],sz=[q[4],q[5],q[6]];
+    return {id,kind:q[0],c,sz,mat:q[7],ax:q[8]?AXI[q[8]]:1,min:c.map((v,i)=>v-sz[i]/2),max:c.map((v,i)=>v+sz[i]/2)}});
+}
+function rayHit(o,n,P,alive,self){
+  let best=null,bt=1e9;
+  for(const b of P){if(b.id===self||!alive[b.id])continue;
+    let t0=0,t1=1e9,ok=true;
+    for(let i=0;i<3;i++){const lo=b.min[i]-.01,hi=b.max[i]+.01;
+      if(n[i]===0){if(o[i]<lo||o[i]>hi){ok=false;break}}
+      else{let a=(lo-o[i])/n[i],c=(hi-o[i])/n[i];if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1){ok=false;break}}}
+    if(ok&&t0<bt){bt=t0;best=b}}
+  return best;
+}
+const mOrigin=s=>s.p.map((v,i)=>v+s.n[i]*.03);
+function placeModelScrews(P,r,hb){
+  const used=new Set(),S=[],cnt=P.map(()=>0),all=P.map(()=>true);
+  const faces=p=>{const out=[];for(const n of DIRS){const ax=n.findIndex(v=>v!==0),dims=p.sz.filter((_,i)=>i!==ax);
+    if(p.kind==='c'&&ax!==p.ax&&Math.min(...dims)<.3)continue;
+    const fc=p.c.map((v,i)=>i===ax?v+n[i]*p.sz[i]/2:v);
+    const room=[0,1,2].map(i=>i===ax||(p.kind==='c'&&i!==p.ax&&ax!==p.ax)||(p.kind==='c'&&ax===p.ax)?0:Math.max(0,p.sz[i]/2-.32));
+    const pt=fc.map((v,i)=>v+(r()*2-1)*room[i]);
+    const hid=!!rayHit(pt.map((v,i)=>v+n[i]*.03),n,P,all,p.id)&&!!rayHit(pt.map((v,i)=>v+n[i]*.03),n,P,all,p.id)&&insideAny(pt.map((v,i)=>v+n[i]*.08),P,p.id);
+    out.push({p:pt,n,hid,sc:Math.max(.5,Math.min(1,Math.min(...dims)/.55))})}return out};
+  const insideAny=(q,P,self)=>P.some(b=>b.id!==self&&q.every((v,i)=>v>b.min[i]-.01&&v<b.max[i]+.01));
+  const add=(p,f)=>{const k=f.p.map(v=>v.toFixed(2)).join(',');if(used.has(k))return false;used.add(k);S.push({piece:p.id,p:f.p,n:f.n,sc:f.sc});cnt[p.id]++;return true};
+  for(const p of P){const fs=shuffle(faces(p),r),vis=fs.filter(f=>!f.hid),hid=fs.filter(f=>f.hid);p.vis=vis;p.hidF=hid;
+    let want=1+(r()<.3&&p.sz.reduce((a,b)=>a*b)>.8?1:0);
+    while(want>0&&(vis.length||hid.length)){const f=(hid.length&&(r()<hb||!vis.length))?hid.pop():vis.pop();if(add(p,f))want--}
+    if(!cnt[p.id])return null}
+  let guard=0;while(S.length%3&&guard++<500){const p=P[Math.floor(r()*P.length)];const f=p.vis.length?p.vis.pop():p.hidF.pop();if(f)add(p,f)}
+  if(S.length%3)return null;S.forEach((s,i)=>s.id=i);return S;
 }
 
 /* File des écrins : l'ordre d'arrivée suit, en gros, l'ordre où les vis se libèrent */
@@ -257,11 +341,13 @@ function genLevel(L,force){
   const hard=L%5===0,super_=L%10===0;
   const s=Math.min(5,3+Math.floor((L-1)/6));
   const si=force!==undefined?force:L===1?0:1+((L-2)%(SHAPES.length-1));
-  const shape=SHAPES[si];
-  let cells=shape.f(s);
+  const mi=force===undefined&&L%3===0?(L/3-1)%MODELS.length:-1;
+  const shape=mi>=0?MODELS[mi]:SHAPES[si];
+  let cells=mi>=0?null:shape.f(s);
   let best=null;
   for(let a=0;a<500&&!best;a++){
     const hb=a<350?Math.min(.62,.15+L*.03+(hard?.15:0)):0;
+    if(mi>=0){const pieces=buildModel(shape),S=placeModelScrews(pieces,r,hb);if(!S)continue;const order=simulate(pieces,S,pieces,r);if(!order)continue;best={pieces,occ:pieces,S,order};continue}
     const {pieces,occ}=partition(cells,r);
     const S=placeScrews(pieces,occ,r,hb);if(!S)continue;
     const order=simulate(pieces,S,occ,r);if(!order)continue;
@@ -292,9 +378,11 @@ function genLevel(L,force){
   if(!pick){const colOf=new Array(S.length);order.forEach((sid,k)=>colOf[sid]=base[Math.floor(k/3)]);pick={colOf,q:base.slice(),rate:1}}
   S.forEach((s,i)=>s.col=pick.colOf[i]);
   const gc=pick.q;
-  const ctr=[0,1,2].map(i=>{const v=cells.map(c=>c[i]);return(Math.min(...v)+Math.max(...v))/2});
-  pieces.forEach(p=>p.mat=r()<.18?3:r()<.12?4:r()<.12?5:Math.floor(r()*3));
-  return {L,hard,super_,name:shape.n,pieces,occ,S,groups:gc,ctr,rate:pick.rate};
+  let ctr;
+  if(mi>=0)ctr=[0,1,2].map(i=>(Math.min(...pieces.map(p=>p.min[i]))+Math.max(...pieces.map(p=>p.max[i])))/2);
+  else{ctr=[0,1,2].map(i=>{const v=cells.map(c=>c[i]);return(Math.min(...v)+Math.max(...v))/2});
+    pieces.forEach(p=>p.mat=r()<.18?3:r()<.12?4:r()<.12?5:Math.floor(r()*3))}
+  return {L,hard,super_,model:mi>=0,name:shape.n,pieces,occ,S,groups:gc,ctr,rate:pick.rate};
 }
 
 
@@ -340,7 +428,15 @@ const MATS=[
   new THREE.MeshStandardMaterial({color:lin('#b48a4a'),metalness:1,roughness:.32}),
   new THREE.MeshStandardMaterial({color:lin('#eee5d3'),roughness:.26}),
   new THREE.MeshStandardMaterial({map:woodTex('#2a201a','#0c0806',4),roughness:.32}),
+  new THREE.MeshStandardMaterial({color:lin('#8e1522'),metalness:.25,roughness:.22}),
+  new THREE.MeshStandardMaterial({color:lin('#1f4a33'),metalness:.25,roughness:.25}),
+  new THREE.MeshStandardMaterial({color:lin('#1d2c55'),metalness:.25,roughness:.25}),
+  new THREE.MeshStandardMaterial({color:lin('#dfe3e8'),metalness:1,roughness:.12}),
 ];
+const cylCache={};
+function cylGeo(p){const k=p.sz.join('x')+p.ax;if(cylCache[k])return cylCache[k];
+  const dims=p.sz.filter((_,i)=>i!==p.ax),g=new THREE.CylinderGeometry(dims[0]/2,dims[0]/2,p.sz[p.ax],40);
+  if(p.ax===0)g.rotateZ(Math.PI/2);if(p.ax===2)g.rotateX(Math.PI/2);return cylCache[k]=g}
 const geoCache={};
 function rbox(w,h,d,rad){
   const q=[w,h,d].join('x');if(geoCache[q])return geoCache[q];
@@ -391,7 +487,12 @@ function buildLevel(L){
   const st={...D,alive:D.pieces.map(()=>true),left:D.pieces.map(()=>0),q:0,cap:cap0,tray:Array(cap0).fill(null),boxes:[],placed:0,over:false,bonus:false,adsUsed:0};
   st.S.forEach(s=>st.left[s.piece]++);
   const c0=D.ctr;let rad=0;
-  for(const p of D.pieces){
+  if(D.model)for(const p of D.pieces){
+    const m=new THREE.Mesh(p.kind==='c'?cylGeo(p):rbox(p.sz[0],p.sz[1],p.sz[2],Math.min(.06,Math.min(...p.sz)/4)),MATS[p.mat].clone());
+    m.position.set(p.c[0]-c0[0],p.c[1]-c0[1],p.c[2]-c0[2]);m.userData.piece=p.id;root.add(m);p.mesh=m;pickables.push(m);
+    rad=Math.max(rad,Math.hypot(m.position.x,m.position.y,m.position.z)+Math.max(...p.sz)/2);
+  }
+  else for(const p of D.pieces){
     const n=p.cells.length,ctr=[0,1,2].map(i=>p.cells.reduce((a,c)=>a+c[i],0)/n-c0[i]);
     const dims=[0,1,2].map(i=>(i===p.axis?n:1)-.06);
     const m=new THREE.Mesh(rbox(dims[0],dims[1],dims[2],.07),MATS[p.mat].clone());
@@ -403,7 +504,8 @@ function buildLevel(L){
     a.position.y=b.position.y=.14;b.rotation.y=Math.PI/2;g.add(h,a,b,sh);
     const n=new THREE.Vector3(...s.n);
     g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);
-    g.position.set(s.c[0]-c0[0],s.c[1]-c0[1],s.c[2]-c0[2]).addScaledVector(n,.47);
+    if(s.p){g.position.set(s.p[0]-c0[0],s.p[1]-c0[1],s.p[2]-c0[2]);g.scale.setScalar(s.sc||1)}
+    else g.position.set(s.c[0]-c0[0],s.c[1]-c0[1],s.c[2]-c0[2]).addScaledVector(n,.47);
     g.rotateY(Math.random()*Math.PI);
     h.userData.s=a.userData.s=b.userData.s=s;s.g=g;s.head=h;root.add(g);pickables.push(h,a,b);
   }
@@ -416,7 +518,7 @@ function buildLevel(L){
   $('help').style.display=L<=2?'block':'none';
 }
 function nextBox(st){return st.q<st.groups.length?{col:st.groups[st.q++],n:0}:null}
-const isCovered=s=>{const o=G.occ.get(K([s.c[0]+s.n[0],s.c[1]+s.n[1],s.c[2]+s.n[2]]));return o!==undefined&&G.alive[o]};
+const isCovered=s=>{if(s.p){const q=s.p.map((v,i)=>v+s.n[i]*.08);return G.pieces.some(b=>b.id!==s.piece&&G.alive[b.id]&&q.every((v,i)=>v>b.min[i]-.01&&v<b.max[i]+.01))}const o=G.occ.get(K([s.c[0]+s.n[0],s.c[1]+s.n[1],s.c[2]+s.n[2]]));return o!==undefined&&G.alive[o]};
 const canGo=s=>!s.done&&freePath(s,G.alive,G.occ);
 
 /* ---------- Interface ---------- */
@@ -446,12 +548,12 @@ function overlay(html,acts,wide){
 const anim=(dur,fn,end)=>anims.push({t0:performance.now(),dur,fn,end});
 const easeOut=t=>1-(1-t)**3;
 function animateOut(s){
-  const g=s.g,n=new THREE.Vector3(...s.n),p0=g.position.clone(),q0=g.quaternion.clone(),qy=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
+  const g=s.g,sc0=g.scale.x,n=new THREE.Vector3(...s.n),p0=g.position.clone(),q0=g.quaternion.clone(),qy=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
   pickables=pickables.filter(o=>o.userData.s!==s);
   anim(620,t=>{
     const e=Math.min(1,t/.55);qy.setFromAxisAngle(Y,e*Math.PI*7);g.quaternion.copy(q0).multiply(qy);
     g.position.copy(p0).addScaledVector(n,.55*easeOut(e));
-    if(t>.55){const k=(t-.55)/.45;g.position.addScaledVector(n,1.6*k*k);g.scale.setScalar(1-k*.95)}
+    if(t>.55){const k=(t-.55)/.45;g.position.addScaledVector(n,1.6*k*k);g.scale.setScalar(sc0*(1-k*.95))}
   },()=>root.remove(g));
 }
 function fallPiece(p){
@@ -462,7 +564,7 @@ function fallPiece(p){
 }
 function shake(s){const g=s.g,p0=g.position.clone(),side=new THREE.Vector3(...s.n).cross(new THREE.Vector3(.3,.6,.2)).normalize();anim(320,t=>g.position.copy(p0).addScaledVector(side,Math.sin(t*Math.PI*6)*.05*(1-t)),()=>g.position.copy(p0))}
 function flash(mat,col,dur){const c=new THREE.Color(col);anim(dur,t=>mat.emissive.copy(c).multiplyScalar(Math.sin(t*Math.PI*3)**2*.6),()=>mat.emissive.setRGB(0,0,0))}
-function blocker(s){const n=s.n;for(let k=1;k<16;k++){const o=G.occ.get((s.c[0]+n[0]*k)+','+(s.c[1]+n[1]*k)+','+(s.c[2]+n[2]*k));if(o!==undefined&&G.alive[o])return G.pieces[o]}return null}
+function blocker(s){if(s.p)return rayHit(mOrigin(s),s.n,G.pieces,G.alive,s.piece);const n=s.n;for(let k=1;k<16;k++){const o=G.occ.get((s.c[0]+n[0]*k)+','+(s.c[1]+n[1]*k)+','+(s.c[2]+n[2]*k));if(o!==undefined&&G.alive[o])return G.pieces[o]}return null}
 
 /* ---------- Règles ---------- */
 function tryScrew(s){
