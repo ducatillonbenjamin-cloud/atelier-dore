@@ -1,0 +1,15 @@
+{
+  "name": "atelier-dore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Atelier Doré — appli Android (Capacitor)",
+  "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/preferences": "8.0.1",
+    "cordova-plugin-purchase": "13.20.1"
+  }
+}

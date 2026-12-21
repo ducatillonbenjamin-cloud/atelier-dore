@@ -1,0 +1,11 @@
+{
+  "appId": "com.toboa.atelierdore",
+  "appName": "Atelier Doré",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1a1210",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
