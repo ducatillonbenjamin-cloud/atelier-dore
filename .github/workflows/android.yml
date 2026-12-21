@@ -1,0 +1,40 @@
+name: Appli Android Atelier Doré
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android-app/**', 'index.html', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Préparer le jeu (www)
+        run: |
+          cd android-app
+          npm ci
+          mkdir -p www && cp -r ../index.html ../bg ../tex ../lib ../fonts www/
+          npx cap sync android
+      - name: Fabriquer (.aab pour Google Play, .apk de test)
+        run: |
+          cd android-app/android
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleDebug
+      - name: Ranger les fichiers dans la branche « builds »
+        run: |
+          mkdir -p /tmp/out
+          cp android-app/android/app/build/outputs/bundle/release/app-release.aab /tmp/out/Atelier-Dore-non-signe.aab
+          cp android-app/android/app/build/outputs/apk/debug/app-debug.apk /tmp/out/Atelier-Dore-test.apk
+          cd /tmp/out
+          git init -q -b builds
+          git config user.name "fabrication"
+          git config user.email "fabrication@users.noreply.github.com"
+          echo "Fabrication ${GITHUB_SHA} du $(date -u +%F' '%H:%M) UTC" > LISEZ-MOI.txt
+          git add -A && git commit -qm "Fabrication ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" builds
