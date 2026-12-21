@@ -1448,7 +1448,19 @@ function buildLevel(L){
   {const sc=keyL.shadow.camera;sc.left=sc.bottom=-rad*1.6;sc.right=sc.top=rad*1.6;sc.near=.5;sc.far=rad*8+20;keyL.position.set(rad*.6,rad*1.8,rad*1.1);sc.updateProjectionMatrix()}
   if(D.model&&MODEL_DETAILS[D.name])MODEL_DETAILS[D.name](D.pieces,st);
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  st.sig=st.S.length+'|'+st.S.map(x=>x.col).join('')+'|'+st.groups.join('');
+  // Reprise exacte d'une partie interrompue (rechargement, mise à jour, appli fermée)
+  const RUN=save.run;st.restored=false;
+  if(RUN&&RUN.L===L&&RUN.sig===st.sig){try{
+    for(const i of RUN.done){const x=st.S[i];if(!x||x.done)continue;x.done=true;root.remove(x.g);if(x.spr){root.remove(x.spr);x.spr=null}
+      pickables=pickables.filter(o=>o.userData.s!==x);
+      if(--st.left[x.piece]===0){st.alive[x.piece]=false;const m=st.pieces[x.piece].mesh;if(m){root.remove(m);pickables=pickables.filter(o=>o!==m)}}}
+    st.cap=RUN.cap;st.tray=RUN.tray.slice();st.boxes=RUN.boxes.map(b=>b?{...b}:null);st.q=RUN.q;st.placed=RUN.placed;st.bonus=!!RUN.bonus;
+    if(RUN.rot)root.quaternion.fromArray(RUN.rot);st.restored=true;
+  }catch(e){save.run=null}}
+  else if(RUN&&(RUN.L!==L||RUN.sig!==st.sig))save.run=null;
   fit();renderUI();changeBG(L);updLocks();
+  if(st.restored){toast('Partie reprise là où vous l\'aviez laissée');setTimeout(()=>{if(G!==st)return;const f=G.boxes.findIndex(x=>x&&x.n===3);if(f>=0)completeBox(f);else if(G.boxes.every(x=>!x))win();else checkStuck()},400)}
   if(!save.lockSeen&&D.S.some(x=>x.lock)){save.lockSeen=true;store.set();setTimeout(()=>overlay(`<h2>Vis cadenassées</h2><p>Certaines vis portent un cadenas avec un nombre.</p><p>Il faut d'abord retirer ce nombre d'autres vis pour pouvoir les dévisser. Pensez à l'ordre !</p>`,[{t:'Compris',p:1,f:()=>{}}]),600)}
   $('help').style.display=L<=2?'block':'none';
 }
@@ -1464,6 +1476,7 @@ const canGo=s=>!s.done&&G.placed>=(s.lock||0)&&freePath(s,G.alive,G.occ);
 
 /* ---------- Interface ---------- */
 const icon=(ci,p)=>`<i class="sc${p?' pop':''}" style="--c:${PAL[ci].c}"></i>`;
+function saveRun(){if(!G||G.over||!G.sig)return;save.run={L:G.L,sig:G.sig,done:G.S.map((x,i)=>x.done?i:-1).filter(i=>i>=0),tray:G.tray.slice(),boxes:G.boxes.map(b=>b?{col:b.col,n:b.n}:null),q:G.q,cap:G.cap,placed:G.placed,bonus:!!G.bonus,rot:root.quaternion.toArray()};store.set()}
 function renderUI(doneIdx=-1){
   $('lvl').textContent=`Niveau ${G.L} · ${G.super_?'Très difficile':G.hard?'Difficile':G.name}`;
   $('boxes').innerHTML=G.boxes.map((b,i)=>b?`<div class="bx${i===doneIdx?' done':''}" style="--c:${PAL[b.col].c}"><span class="bn">${PAL[b.col].n}</span><div class="ss">${[0,1,2].map(k=>`<span class="so">${k<b.n?icon(b.col,pop&&pop.box===i&&k===b.n-1):''}</span>`).join('')}</div></div>`:`<div class="bx empty"><span class="bn">Écrin terminé</span></div>`).join('')+(G.bonus?'':`<button class="bx lock" id="bBonus">Écrin bonus<small>débloquer</small></button>`);
@@ -1475,6 +1488,7 @@ function renderUI(doneIdx=-1){
   $('bSlot').disabled=G.cap>=7;
   $('bDriver').classList.toggle('on',driverMode);
   pop=null;
+  saveRun();
 }
 let tT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),1700)}
 function overlay(html,acts,wide){
@@ -1560,7 +1574,7 @@ function useSlot(){
   save.slot--;G.cap++;G.tray.push(null);store.set();renderUI();toast('Une case de plus pour ce niveau');
 }
 function win(){
-  G.over=true;SFX.win();
+  G.over=true;SFX.win();save.run=null;
   const base=20+2*Math.floor(G.L/5),gain=G.super_?base*3:G.hard?base*2:base;
   save.coins+=gain;save.stars++;save.level=G.L+1;save.sinceAd++;
   const extra=G.super_?{gems:3}:G.hard?{driver:1}:null;
@@ -1593,7 +1607,7 @@ function regen(){
 function loseLife(){regen();save.lives=Math.max(0,save.lives-1);if(!save.lifeTs)save.lifeTs=Date.now();store.set()}
 function nextLifeIn(){if(save.lives>=MAXL||!save.lifeTs)return '';const ms=LIFE_MS-(Date.now()-save.lifeTs)%LIFE_MS;const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return `${m} min ${String(s).padStart(2,'0')}`}
 function goLevel(L){
-  regen();store.set();
+  save.run=null;regen();store.set();
   if(save.lives<=0)return noLives(L);
   buildLevel(L);
 }
@@ -1783,8 +1797,9 @@ function start(d){
   setInterval(()=>{const l=save.lives;regen();if(l!==save.lives){store.set();renderUI()}},30000);
   requestAnimationFrame(loop);
   if(!save.seen)overlay(`<h2>Bienvenue à l'atelier</h2><ul><li>Faites glisser pour tourner l'objet.</li><li>Touchez une vis dégagée : elle se range dans l'écrin de sa couleur.</li><li>Sinon elle attend sur le plateau doré (5 places).</li><li>Quand une pièce n'a plus de vis, elle tombe et libère celles de dessous.</li></ul><p class="sm">Chaque niveau peut être fini sans aide. L'indice est gratuit et illimité.</p>`,[{t:"Ouvrir l'atelier",p:1,f:()=>{save.seen=true;store.set()}}]);
-  else if(save.stars>0)daily();
+  else if(save.stars>0&&!(G&&G.restored))daily();
 }
+if(navigator.webdriver)window.__T={get G(){return G},get busy(){return busy},tryScrew,canGo,goLevel,addCases,save:()=>save,ov:()=>$('ov').classList.contains('show')};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>save);
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
