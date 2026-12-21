@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Atelier Doré</title>
 <meta name="claude:search" content="Atelier Doré est un jeu de puzzle de vis en 3D au style haut de gamme : on fait tourner un objet en bois verni et en laiton, on dévisse les vis dégagées et on les range par couleur dans des écrins. Proche des jeux de tri de vis comme Screwdom 3D ou Screw Jam, avec un décor d'atelier d'horloger, sans publicité ni achat.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Jost';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Jost';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Jost';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/jost-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cormorant-garamond-latin-700-normal.woff2) format('woff2')}</style>
 <style>
 :root{color-scheme:dark;--ink:#f1e6cf;--muted:#b9a98a;--gold:#e2c275;--gold2:#8a6a2a;--leather:#2a1a12}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -139,7 +138,840 @@ h1{margin:0;font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--go
 <div id="ov" class="ov" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
 <div id="adbox" class="adbox" role="dialog" aria-modal="true"><div><p style="font-size:13px;letter-spacing:.04em;color:#bbb">PUBLICITÉ</p><h2 id="adT" style="font:700 30px 'Cormorant Garamond',serif;color:#e2c275;margin:10px 0">Votre publicité ici</h2><p id="adC" style="font-size:40px;margin:10px 0">5</p><button id="adX" style="display:none;min-height:46px;padding:0 22px;border-radius:12px;border:0;background:#e2c275;color:#24170c;font-weight:700">Fermer</button><p class="t">Simulation : dans l'appli Android, une vraie publicité AdMob s'affichera ici.</p></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="lib/three.min.js"></script>
+<script>/* BufferGeometryUtils three.js r128 (MIT) */
+( function () {
+
+	class BufferGeometryUtils {
+
+		static computeTangents( geometry ) {
+
+			geometry.computeTangents();
+			console.warn( 'THREE.BufferGeometryUtils: .computeTangents() has been removed. Use THREE.BufferGeometry.computeTangents() instead.' );
+
+		}
+		/**
+   * @param  {Array<BufferGeometry>} geometries
+   * @param  {Boolean} useGroups
+   * @return {BufferGeometry}
+   */
+
+
+		static mergeBufferGeometries( geometries, useGroups = false ) {
+
+			const isIndexed = geometries[ 0 ].index !== null;
+			const attributesUsed = new Set( Object.keys( geometries[ 0 ].attributes ) );
+			const morphAttributesUsed = new Set( Object.keys( geometries[ 0 ].morphAttributes ) );
+			const attributes = {};
+			const morphAttributes = {};
+			const morphTargetsRelative = geometries[ 0 ].morphTargetsRelative;
+			const mergedGeometry = new THREE.BufferGeometry();
+			let offset = 0;
+
+			for ( let i = 0; i < geometries.length; ++ i ) {
+
+				const geometry = geometries[ i ];
+				let attributesCount = 0; // ensure that all geometries are indexed, or none
+
+				if ( isIndexed !== ( geometry.index !== null ) ) {
+
+					console.error( 'THREE.BufferGeometryUtils: .mergeBufferGeometries() failed with geometry at index ' + i + '. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.' );
+					return null;
+
+				} // gather attributes, exit early if they're different
+
+
+				for ( const name in geometry.attributes ) {
+
+					if ( ! attributesUsed.has( name ) ) {
+
+						console.error( 'THREE.BufferGeometryUtils: .mergeBufferGeometries() failed with geometry at index ' + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.' );
+						return null;
+
+					}
+
+					if ( attributes[ name ] === undefined ) attributes[ name ] = [];
+					attributes[ name ].push( geometry.attributes[ name ] );
+					attributesCount ++;
+
+				} // ensure geometries have the same number of attributes
+
+
+				if ( attributesCount !== attributesUsed.size ) {
+
+					console.error( 'THREE.BufferGeometryUtils: .mergeBufferGeometries() failed with geometry at index ' + i + '. Make sure all geometries have the same number of attributes.' );
+					return null;
+
+				} // gather morph attributes, exit early if they're different
+
+
+				if ( morphTargetsRelative !== geometry.morphTargetsRelative ) {
+
+					console.error( 'THREE.BufferGeometryUtils: .mergeBufferGeometries() failed with geometry at index ' + i + '. .morphTargetsRelative must be consistent throughout all geometries.' );
+					return null;
+
+				}
+
+				for ( const name in geometry.morphAttributes ) {
+
+					if ( ! morphAttributesUsed.has( name ) ) {
+
+						console.error( 'THREE.BufferGeometryUtils: .mergeBufferGeometries() failed with geometry at index ' + i + '.  .morphAttributes must be consistent throughout all geometries.' );
+						return null;
+
+					}
+
+					if ( morphAttributes[ name ] === undefined ) morphAttributes[ name ] = [];
+					morphAttributes[ name ].push( geometry.morphAttributes[ name ] );
+
+				} // gather .userData
+
+
+				mergedGeometry.userData.mergedUserData = mergedGeometry.userData.mergedUserData || [];
+				mergedGeometry.userData.mergedUserData.push( geometry.userData );
+
+				if ( useGroups ) {
+
+					let count;
+
+					if ( isIndexed ) {
+
+						count = geometry.index.count;
+
+					} else if ( geometry.attributes.position !== undefined ) {
+
+						count = geometry.attributes.position.count;
+
+					} else {
+
+						console.error( 'THREE.BufferGeometryUtils: .mergeBufferGeometries() failed with geometry at index ' + i + '. The geometry must have either an index or a position attribute' );
+						return null;
+
+					}
+
+					mergedGeometry.addGroup( offset, count, i );
+					offset += count;
+
+				}
+
+			} // merge indices
+
+
+			if ( isIndexed ) {
+
+				let indexOffset = 0;
+				const mergedIndex = [];
+
+				for ( let i = 0; i < geometries.length; ++ i ) {
+
+					const index = geometries[ i ].index;
+
+					for ( let j = 0; j < index.count; ++ j ) {
+
+						mergedIndex.push( index.getX( j ) + indexOffset );
+
+					}
+
+					indexOffset += geometries[ i ].attributes.position.count;
+
+				}
+
+				mergedGeometry.setIndex( mergedIndex );
+
+			} // merge attributes
+
+
+			for ( const name in attributes ) {
+
+				const mergedAttribute = this.mergeBufferAttributes( attributes[ name ] );
+
+				if ( ! mergedAttribute ) {
+
+					console.error( 'THREE.BufferGeometryUtils: .mergeBufferGeometries() failed while trying to merge the ' + name + ' attribute.' );
+					return null;
+
+				}
+
+				mergedGeometry.setAttribute( name, mergedAttribute );
+
+			} // merge morph attributes
+
+
+			for ( const name in morphAttributes ) {
+
+				const numMorphTargets = morphAttributes[ name ][ 0 ].length;
+				if ( numMorphTargets === 0 ) break;
+				mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
+				mergedGeometry.morphAttributes[ name ] = [];
+
+				for ( let i = 0; i < numMorphTargets; ++ i ) {
+
+					const morphAttributesToMerge = [];
+
+					for ( let j = 0; j < morphAttributes[ name ].length; ++ j ) {
+
+						morphAttributesToMerge.push( morphAttributes[ name ][ j ][ i ] );
+
+					}
+
+					const mergedMorphAttribute = this.mergeBufferAttributes( morphAttributesToMerge );
+
+					if ( ! mergedMorphAttribute ) {
+
+						console.error( 'THREE.BufferGeometryUtils: .mergeBufferGeometries() failed while trying to merge the ' + name + ' morphAttribute.' );
+						return null;
+
+					}
+
+					mergedGeometry.morphAttributes[ name ].push( mergedMorphAttribute );
+
+				}
+
+			}
+
+			return mergedGeometry;
+
+		}
+		/**
+   * @param {Array<BufferAttribute>} attributes
+   * @return {BufferAttribute}
+   */
+
+
+		static mergeBufferAttributes( attributes ) {
+
+			let TypedArray;
+			let itemSize;
+			let normalized;
+			let arrayLength = 0;
+
+			for ( let i = 0; i < attributes.length; ++ i ) {
+
+				const attribute = attributes[ i ];
+
+				if ( attribute.isInterleavedBufferAttribute ) {
+
+					console.error( 'THREE.BufferGeometryUtils: .mergeBufferAttributes() failed. InterleavedBufferAttributes are not supported.' );
+					return null;
+
+				}
+
+				if ( TypedArray === undefined ) TypedArray = attribute.array.constructor;
+
+				if ( TypedArray !== attribute.array.constructor ) {
+
+					console.error( 'THREE.BufferGeometryUtils: .mergeBufferAttributes() failed. THREE.BufferAttribute.array must be of consistent array types across matching attributes.' );
+					return null;
+
+				}
+
+				if ( itemSize === undefined ) itemSize = attribute.itemSize;
+
+				if ( itemSize !== attribute.itemSize ) {
+
+					console.error( 'THREE.BufferGeometryUtils: .mergeBufferAttributes() failed. THREE.BufferAttribute.itemSize must be consistent across matching attributes.' );
+					return null;
+
+				}
+
+				if ( normalized === undefined ) normalized = attribute.normalized;
+
+				if ( normalized !== attribute.normalized ) {
+
+					console.error( 'THREE.BufferGeometryUtils: .mergeBufferAttributes() failed. THREE.BufferAttribute.normalized must be consistent across matching attributes.' );
+					return null;
+
+				}
+
+				arrayLength += attribute.array.length;
+
+			}
+
+			const array = new TypedArray( arrayLength );
+			let offset = 0;
+
+			for ( let i = 0; i < attributes.length; ++ i ) {
+
+				array.set( attributes[ i ].array, offset );
+				offset += attributes[ i ].array.length;
+
+			}
+
+			return new THREE.BufferAttribute( array, itemSize, normalized );
+
+		}
+		/**
+   * @param {Array<BufferAttribute>} attributes
+   * @return {Array<InterleavedBufferAttribute>}
+   */
+
+
+		static interleaveAttributes( attributes ) {
+
+			// Interleaves the provided attributes into an THREE.InterleavedBuffer and returns
+			// a set of InterleavedBufferAttributes for each attribute
+			let TypedArray;
+			let arrayLength = 0;
+			let stride = 0; // calculate the the length and type of the interleavedBuffer
+
+			for ( let i = 0, l = attributes.length; i < l; ++ i ) {
+
+				const attribute = attributes[ i ];
+				if ( TypedArray === undefined ) TypedArray = attribute.array.constructor;
+
+				if ( TypedArray !== attribute.array.constructor ) {
+
+					console.error( 'AttributeBuffers of different types cannot be interleaved' );
+					return null;
+
+				}
+
+				arrayLength += attribute.array.length;
+				stride += attribute.itemSize;
+
+			} // Create the set of buffer attributes
+
+
+			const interleavedBuffer = new THREE.InterleavedBuffer( new TypedArray( arrayLength ), stride );
+			let offset = 0;
+			const res = [];
+			const getters = [ 'getX', 'getY', 'getZ', 'getW' ];
+			const setters = [ 'setX', 'setY', 'setZ', 'setW' ];
+
+			for ( let j = 0, l = attributes.length; j < l; j ++ ) {
+
+				const attribute = attributes[ j ];
+				const itemSize = attribute.itemSize;
+				const count = attribute.count;
+				const iba = new THREE.InterleavedBufferAttribute( interleavedBuffer, itemSize, offset, attribute.normalized );
+				res.push( iba );
+				offset += itemSize; // Move the data for each attribute into the new interleavedBuffer
+				// at the appropriate offset
+
+				for ( let c = 0; c < count; c ++ ) {
+
+					for ( let k = 0; k < itemSize; k ++ ) {
+
+						iba[ setters[ k ] ]( c, attribute[ getters[ k ] ]( c ) );
+
+					}
+
+				}
+
+			}
+
+			return res;
+
+		}
+		/**
+   * @param {Array<BufferGeometry>} geometry
+   * @return {number}
+   */
+
+
+		static estimateBytesUsed( geometry ) {
+
+			// Return the estimated memory used by this geometry in bytes
+			// Calculate using itemSize, count, and BYTES_PER_ELEMENT to account
+			// for InterleavedBufferAttributes.
+			let mem = 0;
+
+			for ( const name in geometry.attributes ) {
+
+				const attr = geometry.getAttribute( name );
+				mem += attr.count * attr.itemSize * attr.array.BYTES_PER_ELEMENT;
+
+			}
+
+			const indices = geometry.getIndex();
+			mem += indices ? indices.count * indices.itemSize * indices.array.BYTES_PER_ELEMENT : 0;
+			return mem;
+
+		}
+		/**
+   * @param {BufferGeometry} geometry
+   * @param {number} tolerance
+   * @return {BufferGeometry>}
+   */
+
+
+		static mergeVertices( geometry, tolerance = 1e-4 ) {
+
+			tolerance = Math.max( tolerance, Number.EPSILON ); // Generate an index buffer if the geometry doesn't have one, or optimize it
+			// if it's already available.
+
+			const hashToIndex = {};
+			const indices = geometry.getIndex();
+			const positions = geometry.getAttribute( 'position' );
+			const vertexCount = indices ? indices.count : positions.count; // next value for triangle indices
+
+			let nextIndex = 0; // attributes and new attribute arrays
+
+			const attributeNames = Object.keys( geometry.attributes );
+			const attrArrays = {};
+			const morphAttrsArrays = {};
+			const newIndices = [];
+			const getters = [ 'getX', 'getY', 'getZ', 'getW' ]; // initialize the arrays
+
+			for ( let i = 0, l = attributeNames.length; i < l; i ++ ) {
+
+				const name = attributeNames[ i ];
+				attrArrays[ name ] = [];
+				const morphAttr = geometry.morphAttributes[ name ];
+
+				if ( morphAttr ) {
+
+					morphAttrsArrays[ name ] = new Array( morphAttr.length ).fill().map( () => [] );
+
+				}
+
+			} // convert the error tolerance to an amount of decimal places to truncate to
+
+
+			const decimalShift = Math.log10( 1 / tolerance );
+			const shiftMultiplier = Math.pow( 10, decimalShift );
+
+			for ( let i = 0; i < vertexCount; i ++ ) {
+
+				const index = indices ? indices.getX( i ) : i; // Generate a hash for the vertex attributes at the current index 'i'
+
+				let hash = '';
+
+				for ( let j = 0, l = attributeNames.length; j < l; j ++ ) {
+
+					const name = attributeNames[ j ];
+					const attribute = geometry.getAttribute( name );
+					const itemSize = attribute.itemSize;
+
+					for ( let k = 0; k < itemSize; k ++ ) {
+
+						// double tilde truncates the decimal value
+						hash += `${~ ~ ( attribute[ getters[ k ] ]( index ) * shiftMultiplier )},`;
+
+					}
+
+				} // Add another reference to the vertex if it's already
+				// used by another index
+
+
+				if ( hash in hashToIndex ) {
+
+					newIndices.push( hashToIndex[ hash ] );
+
+				} else {
+
+					// copy data to the new index in the attribute arrays
+					for ( let j = 0, l = attributeNames.length; j < l; j ++ ) {
+
+						const name = attributeNames[ j ];
+						const attribute = geometry.getAttribute( name );
+						const morphAttr = geometry.morphAttributes[ name ];
+						const itemSize = attribute.itemSize;
+						const newarray = attrArrays[ name ];
+						const newMorphArrays = morphAttrsArrays[ name ];
+
+						for ( let k = 0; k < itemSize; k ++ ) {
+
+							const getterFunc = getters[ k ];
+							newarray.push( attribute[ getterFunc ]( index ) );
+
+							if ( morphAttr ) {
+
+								for ( let m = 0, ml = morphAttr.length; m < ml; m ++ ) {
+
+									newMorphArrays[ m ].push( morphAttr[ m ][ getterFunc ]( index ) );
+
+								}
+
+							}
+
+						}
+
+					}
+
+					hashToIndex[ hash ] = nextIndex;
+					newIndices.push( nextIndex );
+					nextIndex ++;
+
+				}
+
+			} // Generate typed arrays from new attribute arrays and update
+			// the attributeBuffers
+
+
+			const result = geometry.clone();
+
+			for ( let i = 0, l = attributeNames.length; i < l; i ++ ) {
+
+				const name = attributeNames[ i ];
+				const oldAttribute = geometry.getAttribute( name );
+				const buffer = new oldAttribute.array.constructor( attrArrays[ name ] );
+				const attribute = new THREE.BufferAttribute( buffer, oldAttribute.itemSize, oldAttribute.normalized );
+				result.setAttribute( name, attribute ); // Update the attribute arrays
+
+				if ( name in morphAttrsArrays ) {
+
+					for ( let j = 0; j < morphAttrsArrays[ name ].length; j ++ ) {
+
+						const oldMorphAttribute = geometry.morphAttributes[ name ][ j ];
+						const buffer = new oldMorphAttribute.array.constructor( morphAttrsArrays[ name ][ j ] );
+						const morphAttribute = new THREE.BufferAttribute( buffer, oldMorphAttribute.itemSize, oldMorphAttribute.normalized );
+						result.morphAttributes[ name ][ j ] = morphAttribute;
+
+					}
+
+				}
+
+			} // indices
+
+
+			result.setIndex( newIndices );
+			return result;
+
+		}
+		/**
+   * @param {BufferGeometry} geometry
+   * @param {number} drawMode
+   * @return {BufferGeometry>}
+   */
+
+
+		static toTrianglesDrawMode( geometry, drawMode ) {
+
+			if ( drawMode === THREE.TrianglesDrawMode ) {
+
+				console.warn( 'THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.' );
+				return geometry;
+
+			}
+
+			if ( drawMode === THREE.TriangleFanDrawMode || drawMode === THREE.TriangleStripDrawMode ) {
+
+				let index = geometry.getIndex(); // generate index if not present
+
+				if ( index === null ) {
+
+					const indices = [];
+					const position = geometry.getAttribute( 'position' );
+
+					if ( position !== undefined ) {
+
+						for ( let i = 0; i < position.count; i ++ ) {
+
+							indices.push( i );
+
+						}
+
+						geometry.setIndex( indices );
+						index = geometry.getIndex();
+
+					} else {
+
+						console.error( 'THREE.BufferGeometryUtils.toTrianglesDrawMode(): Undefined position attribute. Processing not possible.' );
+						return geometry;
+
+					}
+
+				} //
+
+
+				const numberOfTriangles = index.count - 2;
+				const newIndices = [];
+
+				if ( drawMode === THREE.TriangleFanDrawMode ) {
+
+					// gl.TRIANGLE_FAN
+					for ( let i = 1; i <= numberOfTriangles; i ++ ) {
+
+						newIndices.push( index.getX( 0 ) );
+						newIndices.push( index.getX( i ) );
+						newIndices.push( index.getX( i + 1 ) );
+
+					}
+
+				} else {
+
+					// gl.TRIANGLE_STRIP
+					for ( let i = 0; i < numberOfTriangles; i ++ ) {
+
+						if ( i % 2 === 0 ) {
+
+							newIndices.push( index.getX( i ) );
+							newIndices.push( index.getX( i + 1 ) );
+							newIndices.push( index.getX( i + 2 ) );
+
+						} else {
+
+							newIndices.push( index.getX( i + 2 ) );
+							newIndices.push( index.getX( i + 1 ) );
+							newIndices.push( index.getX( i ) );
+
+						}
+
+					}
+
+				}
+
+				if ( newIndices.length / 3 !== numberOfTriangles ) {
+
+					console.error( 'THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unable to generate correct amount of triangles.' );
+
+				} // build final geometry
+
+
+				const newGeometry = geometry.clone();
+				newGeometry.setIndex( newIndices );
+				newGeometry.clearGroups();
+				return newGeometry;
+
+			} else {
+
+				console.error( 'THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:', drawMode );
+				return geometry;
+
+			}
+
+		}
+		/**
+   * Calculates the morphed attributes of a morphed/skinned THREE.BufferGeometry.
+   * Helpful for Raytracing or Decals.
+   * @param {Mesh | Line | Points} object An instance of Mesh, Line or Points.
+   * @return {Object} An Object with original position/normal attributes and morphed ones.
+   */
+
+
+		static computeMorphedAttributes( object ) {
+
+			if ( object.geometry.isBufferGeometry !== true ) {
+
+				console.error( 'THREE.BufferGeometryUtils: Geometry is not of type THREE.BufferGeometry.' );
+				return null;
+
+			}
+
+			const _vA = new THREE.Vector3();
+
+			const _vB = new THREE.Vector3();
+
+			const _vC = new THREE.Vector3();
+
+			const _tempA = new THREE.Vector3();
+
+			const _tempB = new THREE.Vector3();
+
+			const _tempC = new THREE.Vector3();
+
+			const _morphA = new THREE.Vector3();
+
+			const _morphB = new THREE.Vector3();
+
+			const _morphC = new THREE.Vector3();
+
+			function _calculateMorphedAttributeData( object, material, attribute, morphAttribute, morphTargetsRelative, a, b, c, modifiedAttributeArray ) {
+
+				_vA.fromBufferAttribute( attribute, a );
+
+				_vB.fromBufferAttribute( attribute, b );
+
+				_vC.fromBufferAttribute( attribute, c );
+
+				const morphInfluences = object.morphTargetInfluences;
+
+				if ( material.morphTargets && morphAttribute && morphInfluences ) {
+
+					_morphA.set( 0, 0, 0 );
+
+					_morphB.set( 0, 0, 0 );
+
+					_morphC.set( 0, 0, 0 );
+
+					for ( let i = 0, il = morphAttribute.length; i < il; i ++ ) {
+
+						const influence = morphInfluences[ i ];
+						const morph = morphAttribute[ i ];
+						if ( influence === 0 ) continue;
+
+						_tempA.fromBufferAttribute( morph, a );
+
+						_tempB.fromBufferAttribute( morph, b );
+
+						_tempC.fromBufferAttribute( morph, c );
+
+						if ( morphTargetsRelative ) {
+
+							_morphA.addScaledVector( _tempA, influence );
+
+							_morphB.addScaledVector( _tempB, influence );
+
+							_morphC.addScaledVector( _tempC, influence );
+
+						} else {
+
+							_morphA.addScaledVector( _tempA.sub( _vA ), influence );
+
+							_morphB.addScaledVector( _tempB.sub( _vB ), influence );
+
+							_morphC.addScaledVector( _tempC.sub( _vC ), influence );
+
+						}
+
+					}
+
+					_vA.add( _morphA );
+
+					_vB.add( _morphB );
+
+					_vC.add( _morphC );
+
+				}
+
+				if ( object.isSkinnedMesh ) {
+
+					object.boneTransform( a, _vA );
+					object.boneTransform( b, _vB );
+					object.boneTransform( c, _vC );
+
+				}
+
+				modifiedAttributeArray[ a * 3 + 0 ] = _vA.x;
+				modifiedAttributeArray[ a * 3 + 1 ] = _vA.y;
+				modifiedAttributeArray[ a * 3 + 2 ] = _vA.z;
+				modifiedAttributeArray[ b * 3 + 0 ] = _vB.x;
+				modifiedAttributeArray[ b * 3 + 1 ] = _vB.y;
+				modifiedAttributeArray[ b * 3 + 2 ] = _vB.z;
+				modifiedAttributeArray[ c * 3 + 0 ] = _vC.x;
+				modifiedAttributeArray[ c * 3 + 1 ] = _vC.y;
+				modifiedAttributeArray[ c * 3 + 2 ] = _vC.z;
+
+			}
+
+			const geometry = object.geometry;
+			const material = object.material;
+			let a, b, c;
+			const index = geometry.index;
+			const positionAttribute = geometry.attributes.position;
+			const morphPosition = geometry.morphAttributes.position;
+			const morphTargetsRelative = geometry.morphTargetsRelative;
+			const normalAttribute = geometry.attributes.normal;
+			const morphNormal = geometry.morphAttributes.position;
+			const groups = geometry.groups;
+			const drawRange = geometry.drawRange;
+			let i, j, il, jl;
+			let group, groupMaterial;
+			let start, end;
+			const modifiedPosition = new Float32Array( positionAttribute.count * positionAttribute.itemSize );
+			const modifiedNormal = new Float32Array( normalAttribute.count * normalAttribute.itemSize );
+
+			if ( index !== null ) {
+
+				// indexed buffer geometry
+				if ( Array.isArray( material ) ) {
+
+					for ( i = 0, il = groups.length; i < il; i ++ ) {
+
+						group = groups[ i ];
+						groupMaterial = material[ group.materialIndex ];
+						start = Math.max( group.start, drawRange.start );
+						end = Math.min( group.start + group.count, drawRange.start + drawRange.count );
+
+						for ( j = start, jl = end; j < jl; j += 3 ) {
+
+							a = index.getX( j );
+							b = index.getX( j + 1 );
+							c = index.getX( j + 2 );
+
+							_calculateMorphedAttributeData( object, groupMaterial, positionAttribute, morphPosition, morphTargetsRelative, a, b, c, modifiedPosition );
+
+							_calculateMorphedAttributeData( object, groupMaterial, normalAttribute, morphNormal, morphTargetsRelative, a, b, c, modifiedNormal );
+
+						}
+
+					}
+
+				} else {
+
+					start = Math.max( 0, drawRange.start );
+					end = Math.min( index.count, drawRange.start + drawRange.count );
+
+					for ( i = start, il = end; i < il; i += 3 ) {
+
+						a = index.getX( i );
+						b = index.getX( i + 1 );
+						c = index.getX( i + 2 );
+
+						_calculateMorphedAttributeData( object, material, positionAttribute, morphPosition, morphTargetsRelative, a, b, c, modifiedPosition );
+
+						_calculateMorphedAttributeData( object, material, normalAttribute, morphNormal, morphTargetsRelative, a, b, c, modifiedNormal );
+
+					}
+
+				}
+
+			} else if ( positionAttribute !== undefined ) {
+
+				// non-indexed buffer geometry
+				if ( Array.isArray( material ) ) {
+
+					for ( i = 0, il = groups.length; i < il; i ++ ) {
+
+						group = groups[ i ];
+						groupMaterial = material[ group.materialIndex ];
+						start = Math.max( group.start, drawRange.start );
+						end = Math.min( group.start + group.count, drawRange.start + drawRange.count );
+
+						for ( j = start, jl = end; j < jl; j += 3 ) {
+
+							a = j;
+							b = j + 1;
+							c = j + 2;
+
+							_calculateMorphedAttributeData( object, groupMaterial, positionAttribute, morphPosition, morphTargetsRelative, a, b, c, modifiedPosition );
+
+							_calculateMorphedAttributeData( object, groupMaterial, normalAttribute, morphNormal, morphTargetsRelative, a, b, c, modifiedNormal );
+
+						}
+
+					}
+
+				} else {
+
+					start = Math.max( 0, drawRange.start );
+					end = Math.min( positionAttribute.count, drawRange.start + drawRange.count );
+
+					for ( i = start, il = end; i < il; i += 3 ) {
+
+						a = i;
+						b = i + 1;
+						c = i + 2;
+
+						_calculateMorphedAttributeData( object, material, positionAttribute, morphPosition, morphTargetsRelative, a, b, c, modifiedPosition );
+
+						_calculateMorphedAttributeData( object, material, normalAttribute, morphNormal, morphTargetsRelative, a, b, c, modifiedNormal );
+
+					}
+
+				}
+
+			}
+
+			const morphedPositionAttribute = new THREE.Float32BufferAttribute( modifiedPosition, 3 );
+			const morphedNormalAttribute = new THREE.Float32BufferAttribute( modifiedNormal, 3 );
+			return {
+				positionAttribute: positionAttribute,
+				normalAttribute: normalAttribute,
+				morphedPositionAttribute: morphedPositionAttribute,
+				morphedNormalAttribute: morphedNormalAttribute
+			};
+
+		}
+
+	}
+
+	THREE.BufferGeometryUtils = BufferGeometryUtils;
+
+} )();
+
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -784,7 +1616,7 @@ const MODEL_DETAILS={
   at(31,new THREE.ConeGeometry(.09,.18,14),MATS[3],.95,2.74,0);
   for(const dz of[-.12,.12])at(8,new THREE.CylinderGeometry(.04,.05,.22,10),MATS[3],1.4,2.88,dz);
   // voie ferrée (décor fixe)
-  const tr=new THREE.Group(),c0=st.ctr;tr.position.set(-c0[0],-c0[1],-c0[2]);root.add(tr);
+  const tr=new THREE.Group(),c0=st.ctr;tr.userData.decor=true;tr.position.set(-c0[0],-c0[1],-c0[2]);root.add(tr);
   for(const z of[-.9,.9]){const rl=new THREE.Mesh(new THREE.BoxGeometry(7.6,.08,.07),STEEL.clone());rl.position.set(.2,.035,z);tr.add(rl);
     const ft=new THREE.Mesh(new THREE.BoxGeometry(7.6,.02,.16),STEEL.clone());ft.position.set(.2,.0,z);tr.add(ft)}
   for(let x=-3.4;x<=3.8;x+=.5){const sl=new THREE.Mesh(rbox(.26,.07,2.5,.02),MATS[0].clone());sl.material.color.setRGB(.55,.48,.42);sl.position.set(x,-.04,0);tr.add(sl)}
@@ -1343,6 +2175,24 @@ function smokeStep(now){
   puffs=puffs.filter(sp=>{const a=(now-sp.userData.t0)/2600;if(a>=1){scene.remove(sp);sp.material.dispose();return false}
     sp.position.y+=.011;sp.position.x+=sp.userData.dx;sp.position.z+=sp.userData.dz;sp.scale.setScalar(sp.userData.s*(1+a*3));sp.material.opacity=.75*(1-a)*Math.min(1,a*5);return true});
 }
+
+/* ---------- Fluidité : fusion des petits détails d'une pièce en quelques maillages ---------- */
+function matKey(m){return [m.type,m.color&&m.color.getHex(),m.metalness,m.roughness,m.map&&m.map.uuid,m.bumpMap&&m.bumpMap.uuid,m.emissive&&m.emissive.getHex(),m.emissiveIntensity,m.transparent,m.opacity,m.clearcoat,m.side].join('|')}
+function mergeInto(host){
+  host.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(host.matrixWorld).invert(),groups=new Map(),rm=[];
+  host.traverse(o=>{if(o===host||!o.isMesh||o.userData.keep)return;
+    let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+    for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
+    if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
+    if(!g.attributes.normal)g.computeVertexNormals();
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+    const k=matKey(o.material);if(!groups.has(k))groups.set(k,{m:o.material,op:o.userData.op,list:[]});groups.get(k).list.push(g);rm.push(o)});
+  if(rm.length<2)return;
+  rm.forEach(o=>{o.parent.remove(o)});
+  for(const c of [...host.children])if(!c.isMesh&&c.children.length===0)host.remove(c);
+  for(const {m,op,list} of groups.values()){const mg=THREE.BufferGeometryUtils.mergeBufferGeometries(list,false);if(!mg)continue;
+    const mesh=new THREE.Mesh(mg,m.clone());if(op!==undefined)mesh.userData.op=op;host.add(mesh)}
+}
 function addDetails(m,p){
   if(p.ring){const d=p.sz.filter((_,i)=>i!==p.ax),R0=Math.min(...d)/2,tb=Math.max(.04,p.sz[p.ax]/2);const g=new THREE.TorusGeometry(R0-tb,tb,12,64);
     if(p.ax===0)g.rotateY(Math.PI/2);if(p.ax===1)g.rotateX(Math.PI/2);m.geometry=g}
@@ -1407,7 +2257,7 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 /* ---------- État ---------- */
 let save={level:1,driver:2,slot:2,magnet:1,coins:150,gems:5,lives:5,lifeTs:0,noAds:false,starter:false,pass:false,passClaim:{},stars:0,day:0,lastDaily:'',spinDay:'',spins:0,adSpins:0,sinceAd:0,seen:false,sound:true};
 let G=null,busy=false,driverMode=false,anims=[],falling=[],pickables=[],zoom=1,pop=null;
-const store={get(){try{return JSON.parse(localStorage.getItem('atelierDore.v1')||'null')}catch(e){return null}},set(){try{localStorage.setItem('atelierDore.v1',JSON.stringify(save))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('atelierDore.v1')||'null')}catch(e){return null}},set(){try{localStorage.setItem('atelierDore.v1',JSON.stringify(save))}catch(e){}clearTimeout(nsT);nsT=setTimeout(()=>{try{nativeSave()}catch(e){}},800)}};let nsT=0;
 
 function buildLevel(L){
   anims=[];falling.forEach(m=>scene.remove(m));falling=[];pickables=[];puffs.forEach(sp=>scene.remove(sp));puffs=[];
@@ -1449,6 +2299,7 @@ function buildLevel(L){
   shadow.scale.setScalar(rad*2.2);shadow.position.y=-rad*.78;ground.scale.setScalar(rad*5);ground.position.y=-rad*.79;
   {const sc=keyL.shadow.camera;sc.left=sc.bottom=-rad*1.6;sc.right=sc.top=rad*1.6;sc.near=.5;sc.far=rad*8+20;keyL.position.set(rad*.6,rad*1.8,rad*1.1);sc.updateProjectionMatrix()}
   if(D.model&&MODEL_DETAILS[D.name])MODEL_DETAILS[D.name](D.pieces,st);
+  if(D.model){for(const p of D.pieces)if(p.mesh)mergeInto(p.mesh);for(const c of root.children)if(c.userData.decor)mergeInto(c)}
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   st.sig=st.S.length+'|'+st.S.map(x=>x.col).join('')+'|'+st.groups.join('');
   // Reprise exacte d'une partie interrompue (rechargement, mise à jour, appli fermée)
@@ -1621,7 +2472,70 @@ function noLives(L){
     {t:'Attendre',f:()=>toast('Une vie revient toutes les 20 minutes : Menu > Vies')}]);
 }
 let adCb=null,adT=0;
+
+/* ---------- Appli Android : vraies pubs (AdMob + consentement RGPD), vrais achats (Google Play), sauvegarde native ---------- */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const PLUG=NATIVE?window.Capacitor.Plugins:{};
+// Identifiants AdMob : ceux de test de Google tant que les vrais ne sont pas renseignés
+const ADS_CONF={rewarded:'',interstitial:''};
+const ADS_TEST={rewarded:'ca-app-pub-3940256099942544/5224354917',interstitial:'ca-app-pub-3940256099942544/1033173712'};
+const adId=k=>ADS_CONF[k]||ADS_TEST[k],adTesting=k=>!ADS_CONF[k];
+let adsReady=false,canAds=true,privacyNeeded=false;
+async function initAds(){
+  if(!NATIVE||!PLUG.AdMob)return;const A=PLUG.AdMob;
+  try{await A.initialize({initializeForTesting:!ADS_CONF.rewarded});
+    let ci=await A.requestConsentInfo();
+    if(ci.isConsentFormAvailable&&ci.status==='REQUIRED')ci=await A.showConsentForm();
+    canAds=ci.canRequestAds!==false;privacyNeeded=ci.privacyOptionsRequirementStatus==='REQUIRED';adsReady=true;
+    preload('rewarded');preload('interstitial');
+  }catch(e){adsReady=true}
+}
+const loaded={rewarded:false,interstitial:false};
+async function preload(k){if(!adsReady||!canAds||!PLUG.AdMob)return;const A=PLUG.AdMob;
+  try{if(k==='rewarded')await A.prepareRewardVideoAd({adId:adId(k),isTesting:adTesting(k)});else await A.prepareInterstitial({adId:adId(k),isTesting:adTesting(k)});loaded[k]=true}catch(e){loaded[k]=false}}
+async function nativeAd(cb,inter){
+  const A=PLUG.AdMob,k=inter?'interstitial':'rewarded';
+  if(!loaded[k])await preload(k);
+  if(!loaded[k]){if(inter)return cb&&cb();toast('Pas de publicité disponible pour le moment, réessayez plus tard');return}
+  loaded[k]=false;
+  try{if(inter){await A.showInterstitial();cb&&cb()}
+    else{const r=await A.showRewardVideoAd();if(r)cb&&cb();else toast('Publicité interrompue : pas de récompense')}}
+  catch(e){if(inter)cb&&cb();else toast('Publicité indisponible')}
+  finally{setTimeout(()=>preload(k),500)}
+}
+function privacyForm(){if(NATIVE&&PLUG.AdMob&&PLUG.AdMob.showPrivacyOptionsForm)PLUG.AdMob.showPrivacyOptionsForm().catch(()=>{})}
+
+// Achats Google Play (extension cordova-plugin-purchase)
+const SKU={starter:'atelier_pack_debutant',noads:'atelier_sans_pub',pass:'atelier_pass_dore',g1:'atelier_jetons_50',g2:'atelier_jetons_150',g3:'atelier_jetons_400',g4:'atelier_jetons_1000'};
+const SKU_ONCE={starter:1,noads:1,pass:1};
+let IAP=null;
+function grantOffer(k,txId){
+  save.tx=save.tx||[];if(txId&&save.tx.includes(txId))return;if(txId){save.tx.push(txId);if(save.tx.length>60)save.tx.shift()}
+  const o=OFFERS[k];if(o.r&&!(SKU_ONCE[k]&&save[k]))give(o.r);
+  if(k==='noads')save.noAds=true;if(k==='pass')save.pass=true;if(o.once)save[k]=true;store.set();renderUI();toast('Merci pour votre achat')}
+function initIAP(){
+  const C=window.CdvPurchase;if(!NATIVE||!C)return;const st=C.store,T=C.ProductType,P=C.Platform.GOOGLE_PLAY;
+  st.register(Object.keys(SKU).map(k=>({id:SKU[k],type:SKU_ONCE[k]?T.NON_CONSUMABLE:T.CONSUMABLE,platform:P})));
+  const keyOf=id=>Object.keys(SKU).find(k=>SKU[k]===id);
+  st.when().approved(t=>{for(const p of t.products){const k=keyOf(p.id);if(k)grantOffer(k,t.transactionId+':'+p.id)}t.finish()})
+    .productUpdated(p=>{const k=keyOf(p.id);if(k&&p.pricing&&p.pricing.price)OFFERS[k].price=p.pricing.price;
+      if(k&&SKU_ONCE[k]&&p.owned){if(k==='noads')save.noAds=true;if(k==='pass')save.pass=true;save[k]=true;store.set()}});
+  st.error(e=>{if(e&&e.code!==C.ErrorCode.PAYMENT_CANCELLED)toast('Achat impossible pour le moment')});
+  st.initialize([P]).then(()=>{IAP=st}).catch(()=>{});
+}
+function nativeBuy(k){
+  if(!IAP){toast('Boutique Google Play indisponible : vérifiez la connexion');return}
+  const p=IAP.get(SKU[k],window.CdvPurchase.Platform.GOOGLE_PLAY),off=p&&p.getOffer();
+  if(!off){toast('Produit indisponible pour le moment');return}
+  off.order().then(r=>{if(r&&r.isError&&r.code!==window.CdvPurchase.ErrorCode.PAYMENT_CANCELLED)toast('Achat impossible pour le moment')});
+}
+function restoreBuys(){if(IAP)IAP.restorePurchases().then(()=>toast('Achats vérifiés')).catch(()=>toast('Vérification impossible'))}
+
+// Sauvegarde : copie dans le stockage de l'appli (sauvegardé par Android), en plus du navigateur intégré
+function nativeSave(){if(NATIVE&&PLUG.Preferences)PLUG.Preferences.set({key:'atelierDore.v1',value:JSON.stringify(save)}).catch(()=>{})}
+async function nativeLoad(){if(!NATIVE||!PLUG.Preferences)return null;try{const r=await PLUG.Preferences.get({key:'atelierDore.v1'});return r&&r.value?JSON.parse(r.value):null}catch(e){return null}}
 function showAd(cb,inter){
+  if(NATIVE)return nativeAd(cb,inter);
   adCb=cb;const box=$('adbox');let n=inter?4:6;
   $('adT').textContent=inter?'Publicité':'Publicité récompensée';$('adC').textContent=n;$('adX').style.display='none';box.classList.add('show');
   clearInterval(adT);adT=setInterval(()=>{n--;$('adC').textContent=n>0?n:'';if(n<=0){clearInterval(adT);$('adX').style.display='inline-block';$('adX').focus()}},1000);
@@ -1708,8 +2622,9 @@ const OFFERS={
   g4:{t:'1 000 jetons',d:'+ 5 000 pièces offertes · meilleur prix',price:'19,99 €',r:{gems:1000,coins:5000}}
 };
 function buy(k){
+  if(NATIVE)return nativeBuy(k);
   const o=OFFERS[k];
-  overlay(`<h2>${o.t}</h2><p>${o.d||''}</p><p style="font-size:22px;text-align:center"><b style="color:var(--gold)">${o.price}</b></p><p class="note">Version test : l'achat est simulé, aucun paiement. Dans l'appli Android, le paiement passera par Google Play.</p>`,[
+  overlay(`<h2>${o.t}</h2><p>${o.d||''}</p><p style="font-size:22px;text-align:center"><b style="color:var(--gold)">${o.price}</b></p>${NATIVE?'':'<p class="note">Version test : l\'achat est simulé, aucun paiement. Dans l\'appli Android, le paiement passe par Google Play.</p>'}`,[
     {t:'Acheter (simulation)',p:1,f:()=>{if(o.r)give(o.r);if(k==='noads')save.noAds=true;if(k==='pass')save.pass=true;if(o.once)save[k]=true;store.set();renderUI();toast('Merci pour votre achat');k==='pass'?passView():shop()}},
     {t:'Retour',f:shop}]);
 }
@@ -1737,7 +2652,11 @@ function menu(){
   <div class="row"><div class="tx"><b>Cadeau du jour</b><span>${save.lastDaily===today()?'déjà récupéré aujourd\'hui':'à récupérer'}</span></div><button id="mDaily" ${save.lastDaily===today()?'disabled':''}>Prendre</button></div>
   <div class="row"><div class="tx"><b>Vies : ${save.lives}/5</b><span>${save.lives<5?'prochaine dans '+nextLifeIn():'pleines'}</span></div><button class="ad" id="mLife" ${save.lives>=5?'disabled':''}>+1 (pub)</button></div>
   <div class="row"><div class="tx"><b>Recommencer le niveau</b><span>coûte une vie</span></div><button id="mRestart">Rejouer</button></div>
-  <div class="row"><div class="tx"><b>Son</b><span>${sound?'activé':'coupé'}</span></div><button id="mSound">${sound?'Couper':'Activer'}</button></div>`,[{t:'Fermer',f:()=>{}}],true);
+  <div class="row"><div class="tx"><b>Son</b><span>${sound?'activé':'coupé'}</span></div><button id="mSound">${sound?'Couper':'Activer'}</button></div>
+  ${NATIVE?`<div class="row"><div class="tx"><b>Mes achats</b><span>récupérer un achat déjà payé</span></div><button id="mRestore">Restaurer</button></div>`:''}
+  ${NATIVE&&privacyNeeded?`<div class="row"><div class="tx"><b>Choix publicitaires</b><span>modifier votre consentement</span></div><button id="mPriv">Modifier</button></div>`:''}
+  <p class="sm" style="text-align:center"><a href="https://toboa.fr/atelier-dore/confidentialite.html" style="color:var(--gold)">Confidentialité</a></p>`,[{t:'Fermer',f:()=>{}}],true);
+  if($('mRestore'))$('mRestore').onclick=restoreBuys;if($('mPriv'))$('mPriv').onclick=privacyForm;
   $('mShop').onclick=shop;$('mPass').onclick=passView;$('mWheel').onclick=wheel;$('mDaily').onclick=()=>daily();
   $('mLife').onclick=()=>showAd(()=>{save.lives=Math.min(MAXL,save.lives+1);store.set();renderUI();menu()});
   $('mRestart').onclick=()=>{$('ov').classList.remove('show');loseLife();goLevel(G.L)};
@@ -1781,8 +2700,21 @@ function fit(){
   const d=G.rad/Math.sin(f/2)*zoom*.8;cam.position.set(0,d*.16,d);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
 }
 const ro=new ResizeObserver(fit);ro.observe($('stage'));
+let dirty=3,lastR=0,fq=[];
+const markDirty=()=>{dirty=3};
+['pointerdown','pointermove','wheel','resize'].forEach(e=>addEventListener(e,markDirty,{passive:true}));
+function setQuality(q){q=Math.max(0,Math.min(2,q));save.q=q;
+  R.setPixelRatio(q===2?Math.min(devicePixelRatio,2):q===1?Math.min(devicePixelRatio,1.5):1);
+  const ms=q===2?2048:q===1?1536:1024;if(keyL.shadow.mapSize.x!==ms){keyL.shadow.mapSize.set(ms,ms);if(keyL.shadow.map){keyL.shadow.map.dispose();keyL.shadow.map=null}}
+  fit();markDirty()}
 function loop(now){
   requestAnimationFrame(loop);
+  const active=dirty>0||anims.length||puffs.length||(G&&G.smoke&&G.smoke.mesh&&G.smoke.mesh.parent===root)||drag||Math.abs(vel.x)+Math.abs(vel.y)>1e-4;
+  if(!active&&now-lastR<300)return;
+  if(dirty>0)dirty--;
+  // mesure de fluidité : on baisse la qualité si le téléphone peine
+  if(active&&lastR&&now-lastR<200){fq.push(now-lastR);if(fq.length>=60){const avg=fq.reduce((a,b)=>a+b)/fq.length;fq=[];if(avg>30&&(save.q??2)>0){setQuality((save.q??2)-1);store.set()}}}
+  lastR=now;
   if(!drag&&Math.abs(vel.x)+Math.abs(vel.y)>1e-4){rot(vel.x,vel.y);vel.x*=.92;vel.y*=.92}
   anims=anims.filter(a=>{const t=Math.min(1,(now-a.t0)/a.dur);a.fn(t);if(t>=1){a.end&&a.end();return false}return true});
   smokeStep(now);
@@ -1793,18 +2725,20 @@ function loop(now){
 function start(d){
   const saved=(d&&d.level?d:null)||store.get();
   if(saved)save={...save,...saved};
-  sound=save.sound!==false;regen();
-  buildLevel(save.level||1);
+  sound=save.sound!==false;regen();setQuality(save.q??2);
+  buildLevel(save.level||1);markDirty();
   setInterval(()=>{if(G&&G.L<=3&&!G.over&&!busy&&!$('ov').classList.contains('show')&&performance.now()-lastAct>7000){lastAct=performance.now();hint()}},1000);
   setInterval(()=>{const l=save.lives;regen();if(l!==save.lives){store.set();renderUI()}},30000);
   requestAnimationFrame(loop);
   if(!save.seen)overlay(`<h2>Bienvenue à l'atelier</h2><ul><li>Faites glisser pour tourner l'objet.</li><li>Touchez une vis dégagée : elle se range dans l'écrin de sa couleur.</li><li>Sinon elle attend sur le plateau doré (5 places).</li><li>Quand une pièce n'a plus de vis, elle tombe et libère celles de dessous.</li></ul><p class="sm">Chaque niveau peut être fini sans aide. L'indice est gratuit et illimité.</p>`,[{t:"Ouvrir l'atelier",p:1,f:()=>{save.seen=true;store.set()}}]);
   else if(save.stars>0&&!(G&&G.restored))daily();
 }
-if(navigator.webdriver)window.__T={get G(){return G},get busy(){return busy},tryScrew,canGo,goLevel,addCases,save:()=>save,ov:()=>$('ov').classList.contains('show')};
+if(navigator.webdriver)window.__T={info:()=>({calls:R.info.render.calls,tri:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures}),get G(){return G},get busy(){return busy},tryScrew,canGo,goLevel,addCases,save:()=>save,ov:()=>$('ov').classList.contains('show')};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>save);
-if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+const boot=d=>{start(d);try{initAds();initIAP()}catch(e){}};
+if(typeof NATIVE!=='undefined'&&NATIVE)nativeLoad().then(n=>{const loc=store.get();boot(n&&n.level&&(!loc||(n.level||0)>=(loc.level||0))?n:null)});
+else if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 }
 </script>
 </body>
