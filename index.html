@@ -502,11 +502,19 @@ const GLASS=PM({color:lin('#fffaf0'),metalness:0,roughness:.04,clearcoat:1,clear
 const STEEL=PM({color:lin('#4a4a50'),metalness:1,roughness:.32,envMapIntensity:1.1});
 const COAL=PM({color:lin('#151517'),metalness:.25,roughness:.45});
 function detailer(P){
-  const at=(i,geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const p=P[i];if(!p||!p.mesh)return null;const o=new THREE.Mesh(geo,mat.clone());
+  const at=(i,geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const p=P[i];if(!p||!p.mesh)return null;const o=new THREE.Mesh(geo,mat.clone());if(mat.transparent)o.userData.op=mat.opacity;
     o.position.set(x-p.c[0],y-p.c[1],z-p.c[2]);o.rotation.set(rx,ry,rz);p.mesh.add(o);return o};
   return at;
 }
 const RIV=new THREE.SphereGeometry(.024,8,6);
+const GLASSC=PM({color:lin('#d6eaf0'),metalness:0,roughness:.02,transparent:true,opacity:.32,envMapIntensity:2,depthWrite:false});
+const TAIL=PM({color:lin('#c0121c'),emissive:lin('#ff2a1a'),emissiveIntensity:.5,roughness:.15,clearcoat:1});
+const RUB=PM({color:lin('#141414'),roughness:.8});
+const BLANC=PM({color:lin('#f2efe8'),roughness:.4,clearcoat:.5});
+function liner(at){return (i,a,b,r,mat)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length();const o=at(i,new THREE.CylinderGeometry(r,r,L,6),mat,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);if(o)o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}}
+// cadre rectangulaire fin dans un plan (axe normal n : 0=x,1=y,2=z)
+function framer(at){return (i,n,c,w,h,t,mat,inset)=>{const [u,v]=[0,1,2].filter(k=>k!==n),q=(du,dv,sw,sh)=>{const pos=[...c],sz=[0,0,0];pos[u]+=du;pos[v]+=dv;sz[u]=sw;sz[v]=sh;sz[n]=t;at(i,new THREE.BoxGeometry(...sz),mat,...pos)};
+  q(0,h/2,w,inset);q(0,-h/2,w,inset);q(w/2,0,inset,h);q(-w/2,0,inset,h)}}
 const MODEL_DETAILS={
  'Locomotive à vapeur':(P,st)=>{
   const at=detailer(P),r=mulberry(77),H=Math.PI/2;
@@ -569,6 +577,153 @@ const MODEL_DETAILS={
     const ft=new THREE.Mesh(new THREE.BoxGeometry(7.6,.02,.16),STEEL.clone());ft.position.set(.2,.0,z);tr.add(ft)}
   for(let x=-3.4;x<=3.8;x+=.5){const sl=new THREE.Mesh(rbox(.26,.07,2.5,.02),MATS[0].clone());sl.material.color.setRGB(.55,.48,.42);sl.position.set(x,-.04,0);tr.add(sl)}
   st.smoke={mesh:P[6]&&P[6].mesh,off:new THREE.Vector3(0,.55,0),last:0};
+ },
+
+ 'Voiture de collection':(P,st)=>{
+  const at=detailer(P),fr=framer(at),H=Math.PI/2;
+  // calandre : fond sombre + lames chromées verticales
+  at(3,new THREE.BoxGeometry(.02,.62,.76),MATS[5],2.525,1.0,0);
+  for(let k=0;k<11;k++)at(3,new THREE.BoxGeometry(.03,.6,.025),MATS[9],2.54,1.0,-.34+k*.068);
+  // bouchon de radiateur : mascotte
+  at(4,new THREE.ConeGeometry(.05,.22,10),MATS[9],2.47,1.64,0,0,0,-.5);
+  // capot : ouïes d'aération + jonc chromé central
+  for(const sg of[-1,1])for(let k=0;k<6;k++)at(2,new THREE.BoxGeometry(.06,.24,.02),MATS[5],1.0+k*.17,1.05,sg*.655,0,0,.25);
+  at(2,new THREE.BoxGeometry(1.6,.03,.04),MATS[9],1.55,1.33,0);
+  // jonc chromé de ceinture + feux arrière
+  for(const sg of[-1,1]){at(1,new THREE.BoxGeometry(3.3,.035,.03),MATS[9],-.3,1.27,sg*.86);at(1,new THREE.SphereGeometry(.08,16,10),TAIL,-2.0,1.1,sg*.62)}
+  // portes : lignes de porte + charnières
+  for(const [i,sg] of[[23,1],[24,-1]]){fr(i,2,[-.4,1.02,sg*.9],1.08,.53,.012,MATS[5],.012);for(const dy of[-.15,.15])at(i,new THREE.BoxGeometry(.06,.08,.03),MATS[9],.14,1.02+dy,sg*.905)}
+  // pare-brise vitré, vitres latérales encadrées
+  at(22,new THREE.BoxGeometry(.02,.5,1.2),GLASSC,.17,1.72,0);
+  for(const [i,sg] of[[29,1],[30,-1]]){fr(i,2,[-.8,1.86,sg*.81],1.25,.36,.03,MATS[9],.035);at(i,new THREE.BoxGeometry(1.2,.32,.01),GLASSC,-.8,1.86,sg*.815)}
+  fr(31,0,[-1.63,1.86,0],1.1,.34,.03,MATS[9],.035);
+  // toit : coutures de la capote
+  for(const x of[-1.3,-.75,-.2])at(21,new THREE.BoxGeometry(.025,.02,1.5),MATS[5],x,2.085,0);
+  // pare-chocs : butoirs
+  for(const z of[-.6,.6]){at(27,new THREE.CylinderGeometry(.07,.07,.3,16),MATS[9],2.76,.6,z,0,0,H);at(28,new THREE.CylinderGeometry(.07,.07,.3,16),MATS[9],-2.56,.6,z,0,0,H)}
+  // marchepieds : bandes caoutchouc
+  for(const [i,sg] of[[9,1],[10,-1]])for(const dz of[-.12,0,.12])at(i,new THREE.BoxGeometry(1.9,.02,.05),RUB,.1,.61,sg*1.0+dz);
+  // pot d'échappement
+  at(0,new THREE.CylinderGeometry(.06,.06,.7,14),MATS[9],-2.6,.42,.5,0,0,H);
+ },
+ 'Avion biplan':(P,st)=>{
+  const at=detailer(P),ln=liner(at),H=Math.PI/2;
+  // nervures d'ailes
+  for(const [i,y,sp] of[[4,.895,5.4],[5,2.125,6.0]])for(let z=-sp/2+.3;z<=sp/2-.25;z+=.45)at(i,new THREE.BoxGeometry(1.22,.012,.025),MATS[4],.6,y,z);
+  // cocardes sur l'aile du haut et le fuselage
+  const coc=(i,x,y,z,rx,rz)=>{[[.32,MATS[8]],[.22,BLANC],[.11,MATS[6]]].forEach(([r,m],k)=>at(i,new THREE.CylinderGeometry(r,r,.012,28),m,x,y+(rx?0:k*.004),z+(rx?k*.004*Math.sign(z):0),rx||0,0,rz||0))};
+  coc(5,.6,2.13,2.3);coc(5,.6,2.13,-2.3);coc(4,.6,.75,2.2);coc(4,.6,.75,-2.2);
+  // dérive : bandes tricolores
+  [[MATS[8],-2.3],[BLANC,-2.05],[MATS[6],-1.8]].forEach(([m,x])=>at(12,new THREE.BoxGeometry(.24,.86,.115),m,x,1.72,0));
+  // haubans croisés entre les ailes
+  for(const sg of[-1,1]){ln(5,[.3,.9,sg*1.0],[.3,1.98,sg*2.2],.012,MATS[9]);ln(5,[.3,1.98,sg*1.0],[.3,.9,sg*2.2],.012,MATS[9]);
+    ln(5,[.95,.9,sg*1.0],[.95,1.98,sg*2.2],.012,MATS[9]);ln(5,[.95,1.98,sg*1.0],[.95,.9,sg*2.2],.012,MATS[9]);
+    ln(5,[.3,.9,sg*.3],[.3,1.98,sg*.3],.02,MATS[1]);ln(5,[.95,.9,sg*.3],[.95,1.98,sg*.3],.02,MATS[1])}
+  // fuselage : cerclages et rivets, pots d'échappement
+  for(const x of[-1.2,-.2,.9]){at(0,new THREE.TorusGeometry(.4-(1.2-x)*.03,.012,6,32),MATS[3],x,1.2,0,0,H,0)}
+  for(let x=-1.6;x<=1.9;x+=.18)for(const sg of[-1,1])at(0,RIV,MATS[3],x,1.33,sg*.39);
+  for(const sg of[-1,1])for(let k=0;k<3;k++)at(0,new THREE.CylinderGeometry(.03,.035,.35,10),MATS[9],1.55+k*.17,1.0,sg*.44,.0,0,H);
+  // pare-brise vitré, bourrelet de cockpit
+  at(11,new THREE.BoxGeometry(.02,.28,.5),GLASSC,.17,1.8,0);
+  at(10,new THREE.TorusGeometry(.33,.05,10,32),MATS[11],-.3,1.72,0,H,0,0);
+  // hélice : embouts laiton
+  for(const sg of[-1,1])at(3,new THREE.BoxGeometry(.12,.22,.3),MATS[3],2.85,1.2+sg*1.1,0);
+  // cylindres moteur : ailettes
+  [22,23,24,25].forEach(i=>{const p=P[i];if(!p)return;for(let k=-1;k<=1;k++){const o=[...p.c];o[p.ax]+=k*.08;at(i,new THREE.TorusGeometry(.115,.018,6,20),MATS[9],...o,p.ax===1?H:0,p.ax===0?H:0,0)}});
+ },
+ 'Chiffonnier à tiroirs':(P,st)=>{
+  const at=detailer(P),fr=framer(at);
+  // filets de marqueterie sur les façades, rosaces de poignées, entrées de serrure
+  for(const [f,y] of[[19,.98],[24,1.83],[29,2.68],[34,3.53]]){fr(f,2,[0,y,1.065],2.6,.58,.012,MATS[2],.035);fr(f,2,[0,y,1.065],2.46,.46,.012,MATS[5],.015);
+    for(const x of[-.92,-.48,.48,.92])at(f,new THREE.CylinderGeometry(.06,.06,.03,18),MATS[3],x,y,1.075,Math.PI/2,0,0);
+    at(f+3,new THREE.BoxGeometry(.035,.1,.02),MATS[5],0,y-.02,1.12)}
+  // panneaux moulurés sur les côtés
+  for(const [i,sg] of[[0,-1],[1,1]]){fr(i,0,[sg*1.67,2.35,0],.012*0+3.0,1.5,.025,MATS[2],.04);fr(i,0,[sg*1.67,2.35,0],2.8,1.3,.025,MATS[5],.015)}
+  // dessus : moulure et filet d'ébène
+  fr(3,1,[0,4.335,0],3.45,2.15,.01,MATS[5],.03);
+  // tablier : ornement central laiton
+  at(5,new THREE.SphereGeometry(.09,16,10),MATS[3],0,.4,1.09);
+  for(const sg of[-1,1])at(5,new THREE.TorusGeometry(.12,.02,8,20,Math.PI),MATS[3],sg*.25,.36,1.08,0,0,sg>0?0:Math.PI);
+ },
+ 'Yacht de la Riviera':(P,st)=>{
+  const at=detailer(P),fr=framer(at),ln=liner(at),H=Math.PI/2;
+  // pont en teck : joints de calfatage
+  for(let z=-.8;z<=.81;z+=.115)at(10,new THREE.BoxGeometry(5.1,.012,.012),MATS[5],0,1.205,z);
+  // hublots vitrés
+  for(let i=4;i<=9;i++){const p=P[i];if(!p)continue;const sg=Math.sign(p.c[2]);at(i,new THREE.CylinderGeometry(.09,.09,.02,20),GLASSC,p.c[0],p.c[1],p.c[2]+sg*.03,H,0,0)}
+  // liseré doré sur la coque
+  for(const sg of[-1,1])at(0,new THREE.BoxGeometry(4.6,.03,.02),MATS[3],-.2,1.0,sg*.955);
+  // vitres de cabine encadrées
+  for(const [i,sg] of[[13,1],[14,-1]]){fr(i,2,[-.5,1.7,sg*.68],1.7,.32,.03,MATS[9],.035);for(const x of[-1.05,-.5,.05])at(i,new THREE.BoxGeometry(.03,.3,.03),MATS[9],x,1.7,sg*.685)}
+  // chandeliers de la filière
+  for(const sg of[-1,1])for(let x=-1.9;x<=2.4;x+=.6)at(19+(sg<0?1:0),new THREE.CylinderGeometry(.015,.015,.22,6),MATS[9],x,1.29,sg*.88);
+  // gréement : étai, pataras, haubans ; flamme en tête de mât
+  ln(16,[.6,5.0,0],[2.9,1.25,0],.01,MATS[9]);ln(16,[.6,5.0,0],[-2.7,1.3,0],.01,MATS[9]);
+  for(const sg of[-1,1])ln(16,[.6,4.6,0],[.6,1.2,sg*.86],.008,MATS[9]);
+  at(16,new THREE.ConeGeometry(.08,.5,3),MATS[6],.85,5.0,0,0,0,-H);
+  // voile : coutures
+  for(let y=2.6;y<=4.1;y+=.35)at(18,new THREE.BoxGeometry(1.25,.012,.07),MATS[4],-.1,y,0);
+  // bouée de sauvetage
+  at(12,new THREE.TorusGeometry(.17,.05,10,24),MATS[6],-1.6,1.85,.0,0,H,0);
+  // taquets laiton
+  for(const x of[2.3,-2.5])for(const sg of[-1,1])at(10,new THREE.BoxGeometry(.2,.05,.05),MATS[3],x,1.23,sg*.7);
+ },
+ 'Gramophone':(P,st)=>{
+  const at=detailer(P),fr=framer(at),ln=liner(at),H=Math.PI/2;
+  // sillons du disque
+  for(let r=.38;r<=.97;r+=.045)at(8,new THREE.TorusGeometry(r,.004,4,64),MATS[5],0,1.413,0,H,0,0);
+  at(9,new THREE.TorusGeometry(.26,.008,6,40),MATS[3],0,1.453,0,H,0,0);
+  at(9,new THREE.CylinderGeometry(.025,.025,.08,10),MATS[9],0,1.47,0);
+  // jante chromée du plateau
+  at(7,new THREE.TorusGeometry(1.1,.025,8,64),MATS[9],0,1.28,0,H,0,0);
+  // panneaux moulurés du meuble
+  for(const n of[0,2])for(const sg of[-1,1]){const c=[0,.55,0];c[n]=sg*1.305;fr(0,n,c,2.1,.7,.02,MATS[2],.04)}
+  // pavillon : nervures des pétales
+  for(let k=0;k<10;k++){const a=k/10*Math.PI*2;ln(14,[.7+Math.cos(a)*.2,2.32,-.6+Math.sin(a)*.2],[.7+Math.cos(a)*1.09,3.58,-.6+Math.sin(a)*1.09],.014,MATS[3])}
+  // diaphragme : aiguille et vis
+  at(12,new THREE.ConeGeometry(.02,.14,8),MATS[9],0,1.37,-1.0,Math.PI,0,0);
+  at(12,new THREE.TorusGeometry(.17,.02,8,24),MATS[3],0,1.55,-1.0,0,0,0);
+  at(10,new THREE.SphereGeometry(.1,14,10),MATS[3],1.05,1.6,-1.05);
+ },
+ 'Horloge comtoise':(P,st)=>{
+  const at=detailer(P),fr=framer(at),H=Math.PI/2;
+  // cadran : index des heures, minutes, moyeu
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;at(12,new THREE.BoxGeometry(.035,.11,.012),MATS[5],Math.sin(a)*.5,4.4+Math.cos(a)*.5,.715,0,0,-a)}
+  for(let k=0;k<60;k++){if(k%5===0)continue;const a=k/60*Math.PI*2;at(12,new THREE.SphereGeometry(.009,5,4),MATS[5],Math.sin(a)*.54,4.4+Math.cos(a)*.54,.712)}
+  at(12,new THREE.TorusGeometry(.58,.008,6,64),MATS[5],0,4.4,.712);at(12,new THREE.TorusGeometry(.4,.006,6,64),MATS[5],0,4.4,.712);
+  at(14,new THREE.CylinderGeometry(.05,.05,.04,16),MATS[3],0,4.4,.75,H,0,0);
+  // lunette : rang de perles
+  for(let k=0;k<32;k++){const a=k/32*Math.PI*2;at(11,RIV,MATS[3],Math.sin(a)*.66,4.4+Math.cos(a)*.66,.675)}
+  // porte du coffre : moulure laiton et vitre devant le balancier
+  fr(3,2,[0,2.2,.565],1.0,2.45,.02,MATS[3],.035);
+  at(3,new THREE.BoxGeometry(.7,1.9,.01),GLASSC,0,2.3,.625);
+  at(4,new THREE.TorusGeometry(.27,.03,8,32),MATS[3],0,1.55,.635);
+  // colonnes : chapiteaux et bases
+  for(const x of[-.82,.82])for(const y of[3.66,5.14])at(15+(x>0?1:0),new THREE.CylinderGeometry(.15,.15,.08,18),MATS[3],x,y,.55);
+  // corniche : denticules
+  for(let x=-.9;x<=.91;x+=.12)at(9,new THREE.BoxGeometry(.06,.08,.06),MATS[1],x,5.11,.68);
+  // fleurons : pointes
+  for(const [i,x,y] of[[17,-.8,6.02],[18,.8,6.02],[19,0,6.42]])at(i,new THREE.ConeGeometry(.05,.22,10),MATS[3],x,y,0);
+  // socle : écusson laiton
+  at(0,new THREE.CylinderGeometry(.18,.18,.03,20),MATS[3],0,.3,.665,H,0,0);
+ },
+ 'Malle de voyage':(P,st)=>{
+  const at=detailer(P),fr=framer(at),H=Math.PI/2;
+  // clous laiton le long des lattes de bois
+  for(let i=2;i<=5;i++){const p=P[i];if(!p)continue;const sg=Math.sign(p.c[2]);for(let x=-1.6;x<=1.61;x+=.4)at(i,new THREE.SphereGeometry(.03,8,6),MATS[3],x,p.c[1],p.c[2]+sg*.035)}
+  // boucles des sangles + rivets
+  for(const i of[6,7]){const x=P[i]?P[i].c[0]:0;fr(i,2,[x,1.42,1.115],.4,.3,.03,MATS[3],.04);at(i,new THREE.BoxGeometry(.03,.3,.03),MATS[3],x,1.42,1.12);
+    for(let y=.25;y<=1.15;y+=.3)at(i,RIV,MATS[3],x,y,1.115)}
+  for(const i of[8,9]){const x=P[i]?P[i].c[0]:0;for(let z=-.8;z<=.81;z+=.4)at(i,RIV,MATS[3],x,2.155,z)}
+  // jonc laiton au bord du couvercle
+  for(const sg of[-1,1])at(1,new THREE.BoxGeometry(3.7,.05,.04),MATS[3],0,1.62,sg*1.055);
+  // serrure : entrée de clé
+  at(14,new THREE.BoxGeometry(.05,.12,.02),MATS[5],0,1.72,1.18);
+  // poignées latérales en cuir
+  for(const [i,sg] of[[16,-1],[17,1]])at(i,new THREE.TorusGeometry(.28,.05,10,24,Math.PI),MATS[11],sg*1.95,1.05,0,H,H,0);
+  // étiquettes de voyage anciennes
+  const lab=(x,y,z,w,h,m,rot,side)=>{const o=at(0,new THREE.BoxGeometry(side?.01:w,h,side?w:.01),m,x,y,z,0,0,rot);if(o){const b=at(0,new THREE.BoxGeometry(side?.012:w*.8,h*.18,side?w*.8:.012),MATS[6],x,y+h*.25,z)}};
+  lab(-.4,.85,1.005,.55,.4,BLANC,.12);lab(.42,.95,1.005,.45,.45,MATS[4],-.18);lab(1.805,.9,.3,.5,.38,BLANC,0,1);lab(-1.805,.8,-.25,.5,.5,MATS[4],0,1);
  },
 };
 // fumée de la locomotive
@@ -741,7 +896,7 @@ function fallPiece(p){
   const m=p.mesh;pickables=pickables.filter(o=>o!==m);scene.attach(m);falling.push(m);
   m.traverse(o=>{if(o.material)o.material.transparent=true});const y0=m.position.y,spin=(Math.random()-.5)*3;
   setTimeout(SFX.clack,120);
-  anim(1000,t=>{m.position.y=y0-7*t*t;m.rotation.z+=spin*.02;m.rotation.x+=spin*.012;m.traverse(o=>{if(o.material)o.material.opacity=1-t*t})},()=>{scene.remove(m);falling=falling.filter(x=>x!==m)});
+  anim(1000,t=>{m.position.y=y0-7*t*t;m.rotation.z+=spin*.02;m.rotation.x+=spin*.012;m.traverse(o=>{if(o.material)o.material.opacity=(o.userData.op??1)*(1-t*t)})},()=>{scene.remove(m);falling=falling.filter(x=>x!==m)});
 }
 function shake(s){const g=s.g,p0=g.position.clone(),side=new THREE.Vector3(...s.n).cross(new THREE.Vector3(.3,.6,.2)).normalize();anim(320,t=>g.position.copy(p0).addScaledVector(side,Math.sin(t*Math.PI*6)*.05*(1-t)),()=>g.position.copy(p0))}
 function flash(mat,col,dur){const c=new THREE.Color(col),e0=mat.userData.e0||(mat.userData.e0=mat.emissive.clone());anim(dur,t=>mat.emissive.copy(e0).lerp(c,Math.sin(t*Math.PI*3)**2*.6),()=>mat.emissive.copy(e0))}
