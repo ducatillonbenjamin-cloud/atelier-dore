@@ -2480,30 +2480,65 @@ const PLUG=NATIVE?window.Capacitor.Plugins:{};
 const ADS_CONF={rewarded:'ca-app-pub-7507196575734626/1262831269',interstitial:'ca-app-pub-7507196575734626/5804711505'};/*ADS_REAL*/
 const ADS_TEST={rewarded:'ca-app-pub-3940256099942544/5224354917',interstitial:'ca-app-pub-3940256099942544/1033173712'};
 const adId=k=>ADS_CONF[k]||ADS_TEST[k],adTesting=k=>!ADS_CONF[k];
-let adsReady=false,canAds=true,privacyNeeded=false;
-async function initAds(){
-  if(!NATIVE||!PLUG.AdMob)return;const A=PLUG.AdMob;
-  try{await A.initialize({initializeForTesting:!ADS_CONF.rewarded});
-    let ci=await A.requestConsentInfo();
-    if(ci.isConsentFormAvailable&&ci.status==='REQUIRED')ci=await A.showConsentForm();
-    canAds=ci.canRequestAds!==false;privacyNeeded=ci.privacyOptionsRequirementStatus==='REQUIRED';adsReady=true;
-    preload('rewarded');preload('interstitial');
-  }catch(e){adsReady=true}
+let adsReady=false,canAds=false,privacyNeeded=false,adsInit=null,adsWait=null,adsTry=0,adErr='',adBusy=false,adForm=false;
+const adLimit=(p,ms)=>new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);ok(v)},x=>{clearTimeout(t);ko(x)})});
+const adMsg=e=>String(e&&(e.message||e.errorMessage)||e||'').toLowerCase();
+const adOK={get:()=>{try{return localStorage.getItem('atelierDore.consent')==='1'}catch(e){return false}},set:v=>{try{localStorage.setItem('atelierDore.consent',v?'1':'0')}catch(e){}}};
+// Démarrage des pubs : un seul à la fois, avec délai maximum, et relancé tout seul s'il échoue
+function initAds(){
+  if(!NATIVE||!PLUG.AdMob)return Promise.resolve();
+  if(adsInit)return adsInit;
+  clearTimeout(adsWait);
+  return adsInit=(async()=>{const A=PLUG.AdMob;let retry=false;
+    try{await adLimit(A.initialize({initializeForTesting:!ADS_CONF.rewarded}),10000)}catch(e){adErr=adMsg(e)}
+    try{let ci=await adLimit(A.requestConsentInfo(),10000);
+      if(ci.isConsentFormAvailable&&ci.status==='REQUIRED'){adForm=true;try{ci=await A.showConsentForm()}finally{adForm=false}}
+      canAds=ci.canRequestAds!==false;adOK.set(canAds);if(!canAds){adErr='consent';retry=true}
+      privacyNeeded=ci.privacyOptionsRequirementStatus==='REQUIRED';
+    }catch(e){adErr=adMsg(e);canAds=adOK.get();retry=true} // sans réponse : pubs seulement si l'accord a déjà été donné
+    adsReady=true;
+    if(canAds){preload('rewarded');preload('interstitial')}
+    if(retry)adsWait=setTimeout(initAds,Math.min(300,20*2**adsTry++)*1000);else adsTry=0;
+  })().finally(()=>{adsInit=null});
 }
-const loaded={rewarded:false,interstitial:false};
-async function preload(k){if(!adsReady||!canAds||!PLUG.AdMob)return;const A=PLUG.AdMob;
-  try{if(k==='rewarded')await A.prepareRewardVideoAd({adId:adId(k),isTesting:adTesting(k)});else await A.prepareInterstitial({adId:adId(k),isTesting:adTesting(k)});loaded[k]=true}catch(e){loaded[k]=false}}
+const loaded={rewarded:0,interstitial:0},loading={},adFails={rewarded:0,interstitial:0},adRetry={};
+const adFresh=k=>loaded[k]&&Date.now()-loaded[k]<50*60000; // une pub préparée expire au bout d'une heure
+function preload(k){
+  if(!adsReady||!canAds||!PLUG.AdMob||adFresh(k))return Promise.resolve();
+  if(loading[k])return loading[k];
+  clearTimeout(adRetry[k]);const A=PLUG.AdMob,o={adId:adId(k),isTesting:adTesting(k)};
+  return loading[k]=adLimit(k==='rewarded'?A.prepareRewardVideoAd(o):A.prepareInterstitial(o),30000)
+    .then(()=>{loaded[k]=Date.now();adFails[k]=0;adErr=''})
+    .catch(e=>{loaded[k]=0;adErr=adMsg(e);adRetry[k]=setTimeout(()=>preload(k),Math.min(600,30*2**adFails[k]++)*1000)})
+    .finally(()=>{loading[k]=null});
+}
+function adWhy(){
+  if(navigator.onLine===false)return 'Pas de connexion Internet : impossible de charger une publicité';
+  if(adErr==='consent')return 'Publicités en attente de votre choix de confidentialité';
+  if(/no fill|no ad/.test(adErr))return 'Aucune publicité à montrer pour le moment, réessayez dans quelques minutes';
+  if(/network|connect|host|resolve|timeout|internal|unavailable/.test(adErr))return 'Publicité injoignable : vérifiez votre connexion, un VPN, un DNS privé ou un bloqueur de publicité';
+  return 'Pas de publicité disponible pour le moment, réessayez plus tard';
+}
 async function nativeAd(cb,inter){
   const A=PLUG.AdMob,k=inter?'interstitial':'rewarded';
-  if(!loaded[k])await preload(k);
-  if(!loaded[k]){if(inter)return cb&&cb();toast('Pas de publicité disponible pour le moment, réessayez plus tard');return}
-  loaded[k]=false;
+  if(inter&&!adFresh(k)){adsReady&&canAds?preload(k):initAds();return cb&&cb()} // jamais d'attente entre deux niveaux
+  if(!adFresh(k)){
+    if(adBusy)return;adBusy=true;toast('Chargement de la publicité…');
+    try{await adLimit((async()=>{if(!adsReady||!canAds)await initAds();await preload(k)})(),15000)}catch(e){if(!adErr)adErr='timeout'}
+    adBusy=false;
+    if(!adFresh(k)){if(!adForm)toast(adWhy());return}
+  }
+  loaded[k]=0;
   try{if(inter){await A.showInterstitial();cb&&cb()}
     else{const r=await A.showRewardVideoAd();if(r)cb&&cb();else toast('Publicité interrompue : pas de récompense')}}
-  catch(e){if(inter)cb&&cb();else toast('Publicité indisponible')}
+  catch(e){if(inter)cb&&cb();else toast(/dismiss|cancel/.test(adMsg(e)+String(e&&e.code).toLowerCase())?'Publicité interrompue : pas de récompense':'Publicité indisponible')}
   finally{setTimeout(()=>preload(k),500)}
 }
-function privacyForm(){if(NATIVE&&PLUG.AdMob&&PLUG.AdMob.showPrivacyOptionsForm)PLUG.AdMob.showPrivacyOptionsForm().catch(()=>{})}
+if(NATIVE){
+  const wake=()=>{if(!adsReady||!canAds)initAds();else{preload('rewarded');preload('interstitial')}};
+  addEventListener('online',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&adsReady)wake()});
+}
+function privacyForm(){if(NATIVE&&PLUG.AdMob&&PLUG.AdMob.showPrivacyOptionsForm)PLUG.AdMob.showPrivacyOptionsForm().then(()=>initAds()).catch(()=>{})}
 
 // Achats Google Play (extension cordova-plugin-purchase)
 const SKU={starter:'atelier_pack_debutant',noads:'atelier_sans_pub',pass:'atelier_pass_dore',g1:'atelier_jetons_50',g2:'atelier_jetons_150',g3:'atelier_jetons_400',g4:'atelier_jetons_1000'};
