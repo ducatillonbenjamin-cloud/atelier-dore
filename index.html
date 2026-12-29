@@ -135,6 +135,12 @@ h1{margin:0;font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--go
 .adbox.show{display:grid}
 .adbox .t{font-size:13px;color:#aaa;margin-top:10px}
 @media(max-width:360px){.days{gap:4px}.days div{font-size:10px;padding:6px 0}}
+/* telephones etroits (360 px) : titre sur une ligne, trous des ecrins bien ronds */
+h1{white-space:nowrap}
+@media(max-width:430px){#boxes .bx:not(.lock){padding-left:5px;padding-right:5px}#boxes .ss{gap:5px}#boxes .so{width:30px;height:30px;margin:3px 0}}
+@media(max-width:400px){header{gap:6px}h1{font-size:21px}.chips{gap:4px}.chip{font-size:12px;gap:3px;padding:3px 6px 3px 4px}.chip svg{width:15px;height:15px}.hr{gap:5px}#bMenu{font-size:14px;padding-left:10px;padding-right:10px}#boxes{gap:7px}.bx{padding:22px 5px 9px}#boxes .ss{gap:4px}#boxes .so{width:28px;height:28px;margin:4px 0}}
+@media(max-width:345px){h1{font-size:17px}}
+.hr{flex-shrink:0}header>div:first-child{min-width:0}
 </style>
 <div id="ov" class="ov" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
 <div id="adbox" class="adbox" role="dialog" aria-modal="true"><div><p style="font-size:13px;letter-spacing:.04em;color:#bbb" data-tr="PUBLICITÉ|ADVERTISEMENT">PUBLICITÉ</p><h2 id="adT" style="font:700 30px 'Cormorant Garamond',serif;color:#e2c275;margin:10px 0" data-tr="Votre publicité ici|Your ad here">Votre publicité ici</h2><p id="adC" style="font-size:40px;margin:10px 0">5</p><button id="adX" style="display:none;min-height:46px;padding:0 22px;border-radius:12px;border:0;background:#e2c275;color:#24170c;font-weight:700" data-tr="Fermer|Close">Fermer</button><p class="t" data-tr="Simulation : dans l'appli Android, une vraie publicité AdMob s'affichera ici.|Simulation: in the Android app, a real AdMob ad will be shown here.">Simulation : dans l'appli Android, une vraie publicité AdMob s'affichera ici.</p></div></div>
