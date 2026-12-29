@@ -1419,7 +1419,11 @@ function solve(P,occ,S,colOf,q0,cap,r){
   }
   return true;
 }
+/* Niveaux annoncés difficiles dont le tirage normal donnait un niveau trop facile : [forme (-1 = la même), variante],
+   choisis à l'avance et vérifiés faisables ; un joueur au hasard y gagne 4 à 32 % du temps (34 % au niveau 5, le premier) */
+const HARD_FIX={5:[5,18],20:[-1,4],30:[1,2],45:[2,10],50:[-1,11],60:[3,11],65:[-1,5],70:[13,1],75:[4,3],85:[14,5],90:[5,1],100:[1,2],105:[6,1],115:[2,1],120:[7,4],125:[-1,2],130:[3,2],135:[8,5],140:[-1,1],150:[9,1],180:[11,2],185:[-1,1],210:[13,2],220:[9,5],225:[14,7],235:[10,1],240:[1,8],250:[11,1],255:[2,4],265:[12,8],270:[3,2],280:[13,2],285:[4,14],300:[5,6]};
 function genLevel(L,force,salt=0){
+  if(force===undefined&&!salt&&HARD_FIX[L]){const [f,v]=HARD_FIX[L];force=f<0?undefined:f;salt=v}
   const r=mulberry(L*7919+13+salt*104729);
   const hard=L%5===0,super_=L%10===0;
   const s=Math.min(5,3+Math.floor((L-1)/6));
@@ -2315,11 +2319,12 @@ function buildLevel(L){
   // Une vis dévissable ne doit jamais être cachée par un détail de sa pièce, un décor ou une autre vis : on la fait ressortir
   if(D.model){root.updateMatrixWorld(true);const rc=new THREE.Raycaster();rc.camera=cam;
     const owner=o=>{for(;o&&o!==root;o=o.parent){for(const s of D.S)if(o===s.g)return s;if(o.userData.piece!==undefined)return o.userData.piece}return null};
-    for(const s of D.S){if(!freePath(s,st.alive,D.pieces))continue;
+    for(const s of D.S){const free=freePath(s,st.alive,D.pieces);
       const n=new THREE.Vector3(...s.n),o=root.localToWorld(s.g.position.clone().addScaledVector(n,2));
       rc.set(o,n.clone().applyQuaternion(root.quaternion).negate());
-      const h=rc.intersectObjects(root.children,true).find(x=>!x.object.isSprite);if(!h)continue;
-      const w=owner(h.object),up=2-h.distance;if(w===s||(typeof w==='number'&&w!==s.piece)||up<=0||up>.45)continue;
+      // vis couverte par une autre pièce : on ne regarde que sa propre pièce (le reste tombera avant)
+      const h=rc.intersectObjects(root.children,true).find(x=>!x.object.isSprite&&(free||owner(x.object)===s||owner(x.object)===s.piece));if(!h)continue;
+      const up=2-h.distance;if(owner(h.object)===s||up<=0||up>.45)continue;
       s.g.position.addScaledVector(n,up);if(s.spr)s.spr.position.addScaledVector(n,up);s.g.updateMatrixWorld(true)}}
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   st.sig=st.S.length+'|'+st.S.map(x=>x.col).join('')+'|'+st.groups.join('');
@@ -2717,7 +2722,7 @@ function menu(){
   <div class="row"><div class="tx"><b>${tr('Langue','Language')}</b><span>${tr('Français','English')}</span></div><button id="mLang">${tr('English','Français')}</button></div>
   ${NATIVE?`<div class="row"><div class="tx"><b>${tr('Mes achats','My purchases')}</b><span>${tr('récupérer un achat déjà payé','restore a purchase you already paid for')}</span></div><button id="mRestore">${tr('Restaurer','Restore')}</button></div>`:''}
   ${NATIVE&&privacyNeeded?`<div class="row"><div class="tx"><b>${tr('Choix publicitaires','Ad choices')}</b><span>${tr('modifier votre consentement','change your consent')}</span></div><button id="mPriv">${tr('Modifier','Change')}</button></div>`:''}
-  <p class="sm" style="text-align:center"><a href="https://toboa.fr/atelier-dore/confidentialite.html" style="color:var(--gold)">${tr('Confidentialité','Privacy')}</a></p>`,[{t:tr('Fermer','Close'),f:()=>{}}],true);
+  <p class="sm" style="text-align:center"><a href="${tr('https://toboa.fr/atelier-dore/confidentialite.html','https://ducatillonbenjamin-cloud.github.io/atelier-dore/privacy.html')}" style="color:var(--gold)">${tr('Confidentialité','Privacy')}</a></p>`,[{t:tr('Fermer','Close'),f:()=>{}}],true);
   if($('mRestore'))$('mRestore').onclick=restoreBuys;if($('mPriv'))$('mPriv').onclick=privacyForm;
   $('mLang').onclick=()=>{save.lang=LANG==='en'?'fr':'en';setLang(save.lang);store.set();renderUI();menu()};
   $('mShop').onclick=shop;$('mPass').onclick=passView;$('mWheel').onclick=wheel;$('mDaily').onclick=()=>daily();
