@@ -50,10 +50,10 @@ h1{margin:0;font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--go
 <header>
   <div><h1>Atelier Doré</h1><p id="lvl">&nbsp;</p></div>
   <div class="hr"><div class="chips">
-    <button class="chip" id="cCoins" aria-label="Pièces" data-al="Pièces|Coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e2b84a" stroke="#8a6a2a" stroke-width="1.5"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#9a7428" stroke-width="1.2"/></svg><span id="vCoins">0</span></button>
-    <button class="chip" id="cGems" aria-label="Jetons" data-al="Jetons|Gems"><svg viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10z" fill="#c2304a" stroke="#ffb3c0" stroke-width="1"/><path d="M2 10h20M9 4l3 17 3-17" fill="none" stroke="#ffb3c0" stroke-width=".8"/></svg><span id="vGems">0</span></button>
-    <button class="chip" id="cLives" aria-label="Vies" data-al="Vies|Lives"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#d4354a"/></svg><span id="vLives">5</span></button>
-  </div><button id="bMenu" aria-label="Menu">Menu</button></div>
+    <button class="chip" id="cCoins" aria-label="Pièces" data-al="Pièces|Coins|Münzen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e2b84a" stroke="#8a6a2a" stroke-width="1.5"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#9a7428" stroke-width="1.2"/></svg><span id="vCoins">0</span></button>
+    <button class="chip" id="cGems" aria-label="Jetons" data-al="Jetons|Gems|Juwelen"><svg viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10z" fill="#c2304a" stroke="#ffb3c0" stroke-width="1"/><path d="M2 10h20M9 4l3 17 3-17" fill="none" stroke="#ffb3c0" stroke-width=".8"/></svg><span id="vGems">0</span></button>
+    <button class="chip" id="cLives" aria-label="Vies" data-al="Vies|Lives|Leben"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#d4354a"/></svg><span id="vLives">5</span></button>
+  </div><button id="bMenu" aria-label="Menu" data-al="Menu|Menu|Menü" data-tr="Menu|Menu|Menü">Menu</button></div>
 </header>
 
 <style>
@@ -75,7 +75,7 @@ h1{margin:0;font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--go
 #help{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;margin:0;text-align:center;font-size:13px;line-height:1.35;color:var(--ink);background:rgba(20,12,8,.62);padding:5px 12px;border-radius:14px;pointer-events:none}
 </style>
 <section id="boxes"></section>
-<main id="stage"><canvas id="c" aria-label="Objet 3D à dévisser" data-al="Objet 3D à dévisser|3D object to unscrew"></canvas><div id="nxw"><span data-tr="Ensuite|Next">Ensuite</span> <span id="nx" style="display:flex;gap:4px"></span></div><p id="help" style="top:42px" data-tr="Faites glisser pour tourner l'objet · touchez une vis dégagée|Swipe to rotate the object · tap an unblocked screw">Faites glisser pour tourner l'objet · touchez une vis dégagée</p><div id="toast"></div></main>
+<main id="stage"><canvas id="c" aria-label="Objet 3D à dévisser" data-al="Objet 3D à dévisser|3D object to unscrew|3D-Objekt zum Aufschrauben"></canvas><div id="nxw"><span data-tr="Ensuite|Next|Danach">Ensuite</span> <span id="nx" style="display:flex;gap:4px"></span></div><p id="help" style="top:42px" data-tr="Faites glisser pour tourner l'objet · touchez une vis dégagée|Swipe to rotate the object · tap an unblocked screw|Wische, um das Objekt zu drehen · tippe auf eine freie Schraube">Faites glisser pour tourner l'objet · touchez une vis dégagée</p><div id="toast"></div></main>
 
 <style>
 #trayWrap{display:flex;justify-content:center}
@@ -90,12 +90,12 @@ h1{margin:0;font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--go
 #tools button.on{background:linear-gradient(#6b5020,#3a2a10);border-color:var(--gold)}
 #tools button:disabled{opacity:.4}
 </style>
-<section id="trayWrap"><div id="tray" aria-label="Plateau d'attente" data-al="Plateau d'attente|Waiting tray"></div></section>
+<section id="trayWrap"><div id="tray" aria-label="Plateau d'attente" data-al="Plateau d'attente|Waiting tray|Ablage"></div></section>
 <nav id="tools">
-  <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span data-tr="Indice|Hint">Indice</span><b>∞</b></button>
-  <button id="bDriver"><svg viewBox="0 0 24 24"><path d="M14 4l6 6M15.5 5.5l-8 8-2 5 5-2 8-8"/></svg><span data-tr="Tournevis|Screwdriver">Tournevis</span><b id="nDriver">3</b></button>
-  <button id="bSlot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg><span data-tr="Case +1|Extra slot">Case +1</span><b id="nSlot">3</b></button>
-  <button id="bMagnet"><svg viewBox="0 0 24 24"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/></svg><span data-tr="Aimant|Magnet">Aimant</span><b id="nMagnet">1</b></button>
+  <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span data-tr="Indice|Hint|Tipp">Indice</span><b>∞</b></button>
+  <button id="bDriver"><svg viewBox="0 0 24 24"><path d="M14 4l6 6M15.5 5.5l-8 8-2 5 5-2 8-8"/></svg><span data-tr="Tournevis|Screwdriver|Schrauber">Tournevis</span><b id="nDriver">3</b></button>
+  <button id="bSlot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg><span data-tr="Case +1|Extra slot|Extraplatz">Case +1</span><b id="nSlot">3</b></button>
+  <button id="bMagnet"><svg viewBox="0 0 24 24"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/></svg><span data-tr="Aimant|Magnet|Magnet">Aimant</span><b id="nMagnet">1</b></button>
 </nav>
 </div>
 
@@ -143,7 +143,7 @@ h1{white-space:nowrap}
 .hr{flex-shrink:0}header>div:first-child{min-width:0}
 </style>
 <div id="ov" class="ov" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
-<div id="adbox" class="adbox" role="dialog" aria-modal="true"><div><p style="font-size:13px;letter-spacing:.04em;color:#bbb" data-tr="PUBLICITÉ|ADVERTISEMENT">PUBLICITÉ</p><h2 id="adT" style="font:700 30px 'Cormorant Garamond',serif;color:#e2c275;margin:10px 0" data-tr="Votre publicité ici|Your ad here">Votre publicité ici</h2><p id="adC" style="font-size:40px;margin:10px 0">5</p><button id="adX" style="display:none;min-height:46px;padding:0 22px;border-radius:12px;border:0;background:#e2c275;color:#24170c;font-weight:700" data-tr="Fermer|Close">Fermer</button><p class="t" data-tr="Simulation : dans l'appli Android, une vraie publicité AdMob s'affichera ici.|Simulation: in the Android app, a real AdMob ad will be shown here.">Simulation : dans l'appli Android, une vraie publicité AdMob s'affichera ici.</p></div></div>
+<div id="adbox" class="adbox" role="dialog" aria-modal="true"><div><p style="font-size:13px;letter-spacing:.04em;color:#bbb" data-tr="PUBLICITÉ|ADVERTISEMENT|WERBUNG">PUBLICITÉ</p><h2 id="adT" style="font:700 30px 'Cormorant Garamond',serif;color:#e2c275;margin:10px 0" data-tr="Votre publicité ici|Your ad here|Hier steht deine Werbung">Votre publicité ici</h2><p id="adC" style="font-size:40px;margin:10px 0">5</p><button id="adX" style="display:none;min-height:46px;padding:0 22px;border-radius:12px;border:0;background:#e2c275;color:#24170c;font-weight:700" data-tr="Fermer|Close|Schließen">Fermer</button><p class="t" data-tr="Simulation : dans l'appli Android, une vraie publicité AdMob s'affichera ici.|Simulation: in the Android app, a real AdMob ad will be shown here.|Simulation: In der Android-App erscheint hier eine echte AdMob-Werbung.">Simulation : dans l'appli Android, une vraie publicité AdMob s'affichera ici.</p></div></div>
 
 <script src="lib/three.min.js"></script>
 <script>/* BufferGeometryUtils three.js r128 (MIT) */
@@ -982,14 +982,16 @@ h1{white-space:nowrap}
 <script>
 {
 const $=id=>document.getElementById(id);
-/* ---------- Langue : tr('français','english') ; nom() traduit les noms d'objets, de couleurs et de décors ---------- */
+/* ---------- Langue : tr('français','english','deutsch') ; nom() traduit les noms d'objets, de couleurs et de décors ---------- */
 let LANG='fr';
-const tr=(f,e)=>LANG==='en'?e:f;
+const LANGS={fr:'Français',en:'English',de:'Deutsch'};
+const tr=(f,e,d)=>LANG==='en'?e:LANG==='de'?(d===undefined?e:d):f;
 const EN={"Or":"Gold","Argent":"Silver","Rubis":"Ruby","Saphir":"Sapphire","Émeraude":"Emerald","Cuivre":"Copper","Améthyste":"Amethyst","Onyx":"Onyx","Plateau de montre":"Watch plate","Coffret à bijoux":"Jewelry box","Escalier d'atelier":"Workshop stairs","Tour d'horloge":"Clock tower","Pyramide de laiton":"Brass pyramid","Arche":"Archway","Montre de gousset":"Pocket watch","Lanterne de calèche":"Carriage lantern","Pont de pierre":"Stone bridge","Phare de Bretagne":"Brittany lighthouse","Couronne royale":"Royal crown","Sablier":"Hourglass","Diamant taillé":"Cut diamond","Commode Louis XV":"Louis XV dresser","Étoile de l'horloger":"Watchmaker's star","Voiture de collection":"Classic car","Avion biplan":"Biplane","Chiffonnier à tiroirs":"Chest of drawers","Locomotive à vapeur":"Steam locomotive","Yacht de la Riviera":"Riviera yacht","Gramophone":"Gramophone","Horloge comtoise":"Grandfather clock","Malle de voyage":"Travel trunk","Machine à écrire":"Typewriter","Appareil photo à soufflet":"Folding camera","Vélo ancien":"Vintage bicycle","Scooter des années 60":"1960s scooter","Juke-box":"Jukebox","Piano droit":"Upright piano","Moulin à vent":"Windmill","Montgolfière":"Hot-air balloon","Coffre-fort":"Safe","Mappemonde sur pied":"Standing globe","Machine à coudre":"Sewing machine","Carrousel":"Carousel","Lampe à pétrole":"Oil lamp","Téléphone à cadran":"Rotary phone","Poste de radio TSF":"Vintage radio","Boîte à musique":"Music box","Machine à expresso":"Espresso machine","Bateau à aubes":"Paddle steamer","Tramway":"Vintage tram","Tracteur ancien":"Vintage tractor","Carrosse":"Royal carriage","Télescope en laiton":"Brass telescope","Microscope ancien":"Antique microscope","Fauteuil Chesterfield":"Chesterfield armchair","Secrétaire":"Writing desk","Pompe à essence":"Gas pump","Cabine téléphonique":"Phone booth","Moto side-car":"Sidecar motorcycle","Dirigeable":"Airship","Caisse enregistreuse":"Cash register","Projecteur de cinéma":"Film projector","Roulotte":"Wooden caravan","Lac de Côme":"Lake Como","Chalet dans les Alpes":"Alpine chalet","Lavandes de Provence":"Provence lavender","Venise à l'heure bleue":"Venice at blue hour","Toits de Paris":"Paris rooftops","Jardin de Kyoto":"Kyoto garden","Highlands écossais":"Scottish Highlands","Riviera française":"French Riviera","Santorin":"Santorini","Lac de Braies":"Lake Braies","Château de Chenonceau":"Château de Chenonceau","Collines de Toscane":"Tuscan hills","Maldives":"Maldives","Fjord sous les aurores":"Fjord under the northern lights","Riad de Marrakech":"Marrakech riad","Rizières de Bali":"Bali rice terraces","Pont Charles à Prague":"Charles Bridge, Prague","Camp dans le Sahara":"Sahara camp","Hallstatt sous la neige":"Hallstatt in the snow","Patagonie":"Patagonia","Jardins de Versailles":"Gardens of Versailles","Salon bourgeois parisien":"Parisian drawing room","Salon de musique Art déco":"Art Deco music room","Bibliothèque de château":"Château library","Gare à l'époque de la vapeur":"Steam-era railway station"};
-const nom=n=>LANG==='en'&&EN[n]||n;
-const phoneLang=()=>/^fr/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'fr':'en';
+const DE={"Or":"Gold","Argent":"Silber","Rubis":"Rubin","Saphir":"Saphir","Émeraude":"Smaragd","Cuivre":"Kupfer","Améthyste":"Amethyst","Onyx":"Onyx","Plateau de montre":"Uhrenplatte","Coffret à bijoux":"Schmuckkästchen","Escalier d'atelier":"Werkstatttreppe","Tour d'horloge":"Uhrturm","Pyramide de laiton":"Messingpyramide","Arche":"Torbogen","Montre de gousset":"Taschenuhr","Lanterne de calèche":"Kutschenlaterne","Pont de pierre":"Steinbrücke","Phare de Bretagne":"Bretonischer Leuchtturm","Couronne royale":"Königskrone","Sablier":"Sanduhr","Diamant taillé":"Geschliffener Diamant","Commode Louis XV":"Louis-XV-Kommode","Étoile de l'horloger":"Stern des Uhrmachers","Voiture de collection":"Oldtimer","Avion biplan":"Doppeldecker","Chiffonnier à tiroirs":"Schubladenkommode","Locomotive à vapeur":"Dampflokomotive","Yacht de la Riviera":"Riviera-Yacht","Gramophone":"Grammophon","Horloge comtoise":"Standuhr","Malle de voyage":"Reisekoffer","Machine à écrire":"Schreibmaschine","Appareil photo à soufflet":"Balgenkamera","Vélo ancien":"Altes Fahrrad","Scooter des années 60":"60er-Jahre-Roller","Juke-box":"Jukebox","Piano droit":"Klavier","Moulin à vent":"Windmühle","Montgolfière":"Heißluftballon","Coffre-fort":"Tresor","Mappemonde sur pied":"Standglobus","Machine à coudre":"Nähmaschine","Carrousel":"Karussell","Lampe à pétrole":"Petroleumlampe","Téléphone à cadran":"Wählscheibentelefon","Poste de radio TSF":"Röhrenradio","Boîte à musique":"Spieluhr","Machine à expresso":"Espressomaschine","Bateau à aubes":"Raddampfer","Tramway":"Alte Straßenbahn","Tracteur ancien":"Alter Traktor","Carrosse":"Königliche Kutsche","Télescope en laiton":"Messingteleskop","Microscope ancien":"Altes Mikroskop","Fauteuil Chesterfield":"Chesterfield-Sessel","Secrétaire":"Sekretär","Pompe à essence":"Zapfsäule","Cabine téléphonique":"Telefonzelle","Moto side-car":"Motorrad mit Beiwagen","Dirigeable":"Luftschiff","Caisse enregistreuse":"Registrierkasse","Projecteur de cinéma":"Filmprojektor","Roulotte":"Holzwohnwagen","Manhattan by night":"Manhattan bei Nacht","Lac de Côme":"Comer See","Chalet dans les Alpes":"Chalet in den Alpen","Lavandes de Provence":"Lavendel der Provence","Venise à l'heure bleue":"Venedig zur blauen Stunde","Toits de Paris":"Dächer von Paris","Jardin de Kyoto":"Garten in Kyoto","Highlands écossais":"Schottische Highlands","Riviera française":"Französische Riviera","Santorin":"Santorin","Lac de Braies":"Pragser Wildsee","Château de Chenonceau":"Schloss Chenonceau","Collines de Toscane":"Hügel der Toskana","Maldives":"Malediven","Fjord sous les aurores":"Fjord unter Nordlichtern","Riad de Marrakech":"Riad in Marrakesch","Rizières de Bali":"Reisterrassen auf Bali","Pont Charles à Prague":"Karlsbrücke in Prag","Camp dans le Sahara":"Camp in der Sahara","Hallstatt sous la neige":"Hallstatt im Schnee","Patagonie":"Patagonien","Jardins de Versailles":"Gärten von Versailles","Salon bourgeois parisien":"Pariser Salon","Salon de musique Art déco":"Art-déco-Musiksalon","Bibliothèque de château":"Schlossbibliothek","Gare à l'époque de la vapeur":"Bahnhof der Dampfzeit"};
+const nom=n=>LANG==='en'&&EN[n]||LANG==='de'&&DE[n]||n;
+const phoneLang=()=>{const l=((navigator.languages&&navigator.languages[0])||navigator.language||'').slice(0,2).toLowerCase();return LANGS[l]?l:'en'};
 function setLang(l){
-  LANG=l==='en'?'en':'fr';document.documentElement.lang=LANG;
+  LANG=LANGS[l]?l:'fr';document.documentElement.lang=LANG;
   document.querySelectorAll('[data-tr]').forEach(e=>e.textContent=tr(...e.dataset.tr.split('|')));
   document.querySelectorAll('[data-al]').forEach(e=>e.setAttribute('aria-label',tr(...e.dataset.al.split('|'))));
 }
@@ -2345,8 +2347,8 @@ function buildLevel(L){
   }catch(e){save.run=null}}
   else if(RUN&&(RUN.L!==L||RUN.sig!==st.sig))save.run=null;
   fit();renderUI();changeBG(L);updLocks();
-  if(st.restored){toast(tr('Partie reprise là où vous l\'aviez laissée','Game resumed where you left off'));setTimeout(()=>{if(G!==st)return;const f=G.boxes.findIndex(x=>x&&x.n===3);if(f>=0)completeBox(f);else if(G.boxes.every(x=>!x))win();else checkStuck()},400)}
-  if(!save.lockSeen&&D.S.some(x=>x.lock)){const show=()=>{if(G!==st)return;if($('ov').classList.contains('show'))return void setTimeout(show,600);save.lockSeen=true;store.set();overlay(tr(`<h2>Vis cadenassées</h2><p>Certaines vis portent un cadenas avec un nombre.</p><p>Il faut d'abord retirer ce nombre d'autres vis pour pouvoir les dévisser. Pensez à l'ordre !</p>`,`<h2>Locked screws</h2><p>Some screws carry a padlock with a number.</p><p>Remove that many other screws first to unlock them. Think about the order!</p>`),[{t:tr('Compris','Got it'),p:1,f:()=>{}}])};setTimeout(show,600)}
+  if(st.restored){toast(tr('Partie reprise là où vous l\'aviez laissée','Game resumed where you left off','Spiel dort fortgesetzt, wo du aufgehört hast'));setTimeout(()=>{if(G!==st)return;const f=G.boxes.findIndex(x=>x&&x.n===3);if(f>=0)completeBox(f);else if(G.boxes.every(x=>!x))win();else checkStuck()},400)}
+  if(!save.lockSeen&&D.S.some(x=>x.lock)){const show=()=>{if(G!==st)return;if($('ov').classList.contains('show'))return void setTimeout(show,600);save.lockSeen=true;store.set();overlay(tr(`<h2>Vis cadenassées</h2><p>Certaines vis portent un cadenas avec un nombre.</p><p>Il faut d'abord retirer ce nombre d'autres vis pour pouvoir les dévisser. Pensez à l'ordre !</p>`,`<h2>Locked screws</h2><p>Some screws carry a padlock with a number.</p><p>Remove that many other screws first to unlock them. Think about the order!</p>`,`<h2>Schrauben mit Schloss</h2><p>Manche Schrauben tragen ein Schloss mit einer Zahl.</p><p>Entferne zuerst so viele andere Schrauben, um sie zu lösen. Denk an die Reihenfolge!</p>`),[{t:tr('Compris','Got it','Verstanden'),p:1,f:()=>{}}])};setTimeout(show,600)}
   $('help').style.display=L<=2?'block':'none';
 }
 function nextBox(st){return st.q<st.groups.length?{col:st.groups[st.q++],n:0}:null}
@@ -2363,8 +2365,8 @@ const canGo=s=>!s.done&&G.placed>=(s.lock||0)&&freePath(s,G.alive,G.occ);
 const icon=(ci,p)=>`<i class="sc${p?' pop':''}" style="--c:${PAL[ci].c}"></i>`;
 function saveRun(){if(!G||G.over||!G.sig)return;save.run={L:G.L,sig:G.sig,done:G.S.map((x,i)=>x.done?i:-1).filter(i=>i>=0),tray:G.tray.slice(),boxes:G.boxes.map(b=>b?{col:b.col,n:b.n}:null),q:G.q,cap:G.cap,placed:G.placed,bonus:!!G.bonus,rot:root.quaternion.toArray()};store.set()}
 function renderUI(doneIdx=-1){
-  $('lvl').textContent=`${tr('Niveau','Level')} ${G.L} · ${G.super_?tr('Très difficile','Very hard'):G.hard?tr('Difficile','Hard'):nom(G.name)}`;
-  $('boxes').innerHTML=G.boxes.map((b,i)=>b?`<div class="bx${i===doneIdx?' done':''}" style="--c:${PAL[b.col].c}"><span class="bn">${nom(PAL[b.col].n)}</span><div class="ss">${[0,1,2].map(k=>`<span class="so">${k<b.n?icon(b.col,pop&&pop.box===i&&k===b.n-1):''}</span>`).join('')}</div></div>`:`<div class="bx empty"><span class="bn">${tr('Écrin terminé','Box complete')}</span></div>`).join('')+(G.bonus?'':`<button class="bx lock" id="bBonus">${tr('Écrin bonus','Bonus box')}<small>${tr('débloquer','unlock')}</small></button>`);
+  $('lvl').textContent=`${tr('Niveau','Level','Level')} ${G.L} · ${G.super_?tr('Très difficile','Very hard','Sehr schwer'):G.hard?tr('Difficile','Hard','Schwer'):nom(G.name)}`;
+  $('boxes').innerHTML=G.boxes.map((b,i)=>b?`<div class="bx${i===doneIdx?' done':''}" style="--c:${PAL[b.col].c}"><span class="bn">${nom(PAL[b.col].n)}</span><div class="ss">${[0,1,2].map(k=>`<span class="so">${k<b.n?icon(b.col,pop&&pop.box===i&&k===b.n-1):''}</span>`).join('')}</div></div>`:`<div class="bx empty"><span class="bn">${tr('Écrin terminé','Box complete','Schatulle voll')}</span></div>`).join('')+(G.bonus?'':`<button class="bx lock" id="bBonus">${tr('Écrin bonus','Bonus box','Bonusbox')}<small>${tr('débloquer','unlock','öffnen')}</small></button>`);
   if(!G.bonus)$('bBonus').onclick=bonusBox;
   $('vCoins').textContent=save.coins;$('vGems').textContent=save.gems;$('vLives').textContent=save.lives;$('nMagnet').textContent=save.magnet;
   $('tray').innerHTML=G.tray.map((t,i)=>`<span class="so${i>=5?' x':''}">${t!==null?icon(t,pop&&pop.tray===i):''}</span>`).join('');
@@ -2410,11 +2412,11 @@ function blocker(s){if(s.p)return rayHit(mOrigin(s),s.n,G.pieces,G.alive,s.piece
 function tryScrew(s){
   if(s.done)return;lastAct=performance.now();
   const free=canGo(s);
-  if(!driverMode&&G.placed<(s.lock||0)){SFX.blocked();buzz(25);shake(s);const k=s.lock-G.placed;toast(tr(`Vis cadenassée : retirez encore ${k} vis`,`Locked screw: remove ${k} more screw${k>1?'s':''}`));return}
-  if(!free&&!driverMode){SFX.blocked();buzz(25);shake(s);const b=blocker(s);if(b)flash(b.mesh.material,'#c23b2b',600);toast(tr('Cette vis est bloquée par une pièce','This screw is blocked by a part'));return}
+  if(!driverMode&&G.placed<(s.lock||0)){SFX.blocked();buzz(25);shake(s);const k=s.lock-G.placed;toast(tr(`Vis cadenassée : retirez encore ${k} vis`,`Locked screw: remove ${k} more screw${k>1?'s':''}`,`Schraube mit Schloss: noch ${k} ${k>1?'Schrauben':'Schraube'} entfernen`));return}
+  if(!free&&!driverMode){SFX.blocked();buzz(25);shake(s);const b=blocker(s);if(b)flash(b.mesh.material,'#c23b2b',600);toast(tr('Cette vis est bloquée par une pièce','This screw is blocked by a part','Diese Schraube wird von einem Teil blockiert'));return}
   const bi=G.boxes.findIndex(b=>b&&b.col===s.col&&b.n<3);
   const ti=G.tray.indexOf(null);
-  if(bi<0&&ti<0){SFX.blocked();buzz(25);const t=$('tray');t.classList.remove('full');void t.offsetWidth;t.classList.add('full');toast(tr('Plateau plein : rangez une vis dans un écrin','Tray full: pick a screw that matches a box'));return}
+  if(bi<0&&ti<0){SFX.blocked();buzz(25);const t=$('tray');t.classList.remove('full');void t.offsetWidth;t.classList.add('full');toast(tr('Plateau plein : rangez une vis dans un écrin','Tray full: pick a screw that matches a box','Ablage voll: Nimm eine Schraube, die in eine Schatulle passt'));return}
   if(driverMode){driverMode=false;save.driver--;store.set()}
   s.done=true;if(s.spr){root.remove(s.spr);s.spr=null}SFX.unscrew();buzz(8);animateOut(s);setTimeout(SFX.drop,0);
   if(--G.left[s.piece]===0){G.alive[s.piece]=false;fallPiece(G.pieces[s.piece])}
@@ -2444,19 +2446,19 @@ function checkStuck(){
 function loseMenu(){
   const acts=[];
   if(G.cap<7){
-    acts.push({t:tr('+2 cases : regarder une pub','+2 slots: watch an ad'),ad:1,f:()=>showAd(()=>{G.over=false;addCases(2)})});
-    acts.push({t:tr('+2 cases : 60 pièces','+2 slots: 60 coins'),p:1,off:save.coins<60,f:()=>{save.coins-=60;G.over=false;addCases(2)}});
+    acts.push({t:tr('+2 cases : regarder une pub','+2 slots: watch an ad','+2 Plätze: Werbung ansehen'),ad:1,f:()=>showAd(()=>{G.over=false;addCases(2)})});
+    acts.push({t:tr('+2 cases : 60 pièces','+2 slots: 60 coins','+2 Plätze: 60 Münzen'),p:1,off:save.coins<60,f:()=>{save.coins-=60;G.over=false;addCases(2)}});
   }
-  if(save.slot&&G.cap<7)acts.push({t:tr(`Utiliser une case +1 (${save.slot})`,`Use an extra slot (${save.slot})`),f:()=>{G.over=false;useSlot()}});
-  if(save.driver)acts.push({t:tr(`Utiliser le tournevis (${save.driver})`,`Use the screwdriver (${save.driver})`),f:()=>{G.over=false;driverMode=true;renderUI();toast(tr('Touchez n\'importe quelle vis visible','Tap any visible screw'))}});
-  acts.push({t:tr('Abandonner (−1 vie)','Give up (−1 life)'),f:()=>{loseLife();goLevel(G.L)}});
-  overlay(tr(`<h2>Plateau plein</h2><p>Plus aucune vis ne peut être rangée.</p><p class="sm">Une pub suffit toujours pour continuer, même avec le pack sans publicité.</p>`,`<h2>Tray full</h2><p>There is no room left for another screw.</p><p class="sm">One ad is always enough to keep going, even with the No Ads pack.</p>`),acts);
+  if(save.slot&&G.cap<7)acts.push({t:tr(`Utiliser une case +1 (${save.slot})`,`Use an extra slot (${save.slot})`,`Extraplatz einsetzen (${save.slot})`),f:()=>{G.over=false;useSlot()}});
+  if(save.driver)acts.push({t:tr(`Utiliser le tournevis (${save.driver})`,`Use the screwdriver (${save.driver})`,`Schrauber einsetzen (${save.driver})`),f:()=>{G.over=false;driverMode=true;renderUI();toast(tr('Touchez n\'importe quelle vis visible','Tap any visible screw','Tippe auf eine beliebige sichtbare Schraube'))}});
+  acts.push({t:tr('Abandonner (−1 vie)','Give up (−1 life)','Aufgeben (−1 Leben)'),f:()=>{loseLife();goLevel(G.L)}});
+  overlay(tr(`<h2>Plateau plein</h2><p>Plus aucune vis ne peut être rangée.</p><p class="sm">Une pub suffit toujours pour continuer, même avec le pack sans publicité.</p>`,`<h2>Tray full</h2><p>There is no room left for another screw.</p><p class="sm">One ad is always enough to keep going, even with the No Ads pack.</p>`,`<h2>Ablage voll</h2><p>Für eine weitere Schraube ist kein Platz mehr.</p><p class="sm">Eine Werbung reicht immer, um weiterzuspielen, auch mit dem Paket „Ohne Werbung“.</p>`),acts);
 }
-function addCases(n){for(let i=0;i<n&&G.cap<7;i++){G.cap++;G.tray.push(null)}store.set();renderUI();toast(tr(`${n} cases de plus pour ce niveau`,`${n} extra slots for this level`))}
+function addCases(n){for(let i=0;i<n&&G.cap<7;i++){G.cap++;G.tray.push(null)}store.set();renderUI();toast(tr(`${n} cases de plus pour ce niveau`,`${n} extra slots for this level`,`${n} Extraplätze für dieses Level`))}
 function useSlot(){
   if(G.cap>=7)return;
   if(!save.slot)return buyBooster('slot');
-  save.slot--;G.cap++;G.tray.push(null);store.set();renderUI();toast(tr('Une case de plus pour ce niveau','One extra slot for this level'));
+  save.slot--;G.cap++;G.tray.push(null);store.set();renderUI();toast(tr('Une case de plus pour ce niveau','One extra slot for this level','Ein Extraplatz für dieses Level'));
 }
 function win(){
   G.over=true;SFX.win();save.run=null;
@@ -2466,17 +2468,17 @@ function win(){
   if(extra)for(const k in extra)save[k]+=extra[k];
   store.set();renderUI();
   const next=()=>{const go=()=>goLevel(save.level);if(!save.noAds&&G.L>=8&&save.sinceAd>=3){save.sinceAd=0;store.set();showAd(go,true)}else go()};
-  setTimeout(()=>overlay(`<h2>${tr('Pièce restaurée','Piece restored')}</h2><p>${tr(`Niveau ${G.L} terminé`,`Level ${G.L} complete`)}${G.super_?tr(' — très difficile réussi !',' — very hard level beaten!'):G.hard?tr(' — niveau difficile réussi !',' — hard level beaten!'):'.'}</p><p style="font-size:22px;margin:12px 0"><b style="color:var(--gold)">+${gain}</b> ${tr('pièces','coins')}${extra?(extra.gems?tr(' · +3 jetons',' · +3 gems'):tr(' · +1 tournevis',' · +1 screwdriver')):''}</p><p class="sm">${tr(`Pass Doré : ${save.stars} étoile${save.stars>1?'s':''} · Prochain décor : `,`Golden Pass: ${save.stars} star${save.stars>1?'s':''} · Next scene: `)}${nom(decorName(G.L+1))}</p>${(G.L+1)%10===0?`<p style="color:#ff9a8a">${tr('Attention : le prochain niveau est très difficile (gains ×3)','Watch out: the next level is very hard (rewards ×3)')}</p>`:(G.L+1)%5===0?`<p style="color:#ffc36b">${tr('Le prochain niveau est difficile (gains ×2)','The next level is hard (rewards ×2)')}</p>`:''}`,
-    [{t:tr(`Doubler : +${gain} pièces (pub)`,`Double it: +${gain} coins (ad)`),ad:1,f:()=>showAd(()=>{save.coins+=gain;store.set();toast(tr(`+${gain} pièces`,`+${gain} coins`));next()})},{t:tr('Niveau suivant','Next level'),p:1,f:next}]),900);
+  setTimeout(()=>overlay(`<h2>${tr('Pièce restaurée','Piece restored','Stück restauriert')}</h2><p>${tr(`Niveau ${G.L} terminé`,`Level ${G.L} complete`,`Level ${G.L} geschafft`)}${G.super_?tr(' — très difficile réussi !',' — very hard level beaten!',' – sehr schweres Level gemeistert!'):G.hard?tr(' — niveau difficile réussi !',' — hard level beaten!',' – schweres Level gemeistert!'):'.'}</p><p style="font-size:22px;margin:12px 0"><b style="color:var(--gold)">+${gain}</b> ${tr('pièces','coins','Münzen')}${extra?(extra.gems?tr(' · +3 jetons',' · +3 gems',' · +3 Juwelen'):tr(' · +1 tournevis',' · +1 screwdriver',' · +1 Schrauber')):''}</p><p class="sm">${tr(`Pass Doré : ${save.stars} étoile${save.stars>1?'s':''} · Prochain décor : `,`Golden Pass: ${save.stars} star${save.stars>1?'s':''} · Next scene: `,`Goldpass: ${save.stars} ${save.stars===1?'Stern':'Sterne'} · Nächste Kulisse: `)}${nom(decorName(G.L+1))}</p>${(G.L+1)%10===0?`<p style="color:#ff9a8a">${tr('Attention : le prochain niveau est très difficile (gains ×3)','Watch out: the next level is very hard (rewards ×3)','Achtung: Das nächste Level ist sehr schwer (Belohnung ×3)')}</p>`:(G.L+1)%5===0?`<p style="color:#ffc36b">${tr('Le prochain niveau est difficile (gains ×2)','The next level is hard (rewards ×2)','Das nächste Level ist schwer (Belohnung ×2)')}</p>`:''}`,
+    [{t:tr(`Doubler : +${gain} pièces (pub)`,`Double it: +${gain} coins (ad)`,`Verdoppeln: +${gain} Münzen (Werbung)`),ad:1,f:()=>showAd(()=>{save.coins+=gain;store.set();toast(tr(`+${gain} pièces`,`+${gain} coins`,`+${gain} Münzen`));next()})},{t:tr('Niveau suivant','Next level','Nächstes Level'),p:1,f:next}]),900);
 }
 function hint(){
   if(busy||G.over)return;
   const vis=G.S.filter(s=>canGo(s)&&!isCovered(s));
   const good=vis.find(s=>G.boxes.some(b=>b&&b.col===s.col&&b.n<3))||vis[0];
-  if(!good)return toast(tr('Tournez l\'objet pour trouver une vis','Rotate the object to find a screw'));
+  if(!good)return toast(tr('Tournez l\'objet pour trouver une vis','Rotate the object to find a screw','Drehe das Objekt, um eine Schraube zu finden'));
   const g=good.g,s0=g.scale.x;flash(good.head.material,'#fff2c0',1400);
   anim(1400,t=>g.scale.setScalar(s0*(1+.35*Math.sin(t*Math.PI*4)**2)),()=>g.scale.setScalar(s0));
-  toast(tr('Cette vis peut être rangée','Try this screw'));
+  toast(tr('Cette vis peut être rangée','Try this screw','Versuch diese Schraube'));
 }
 
 
@@ -2490,7 +2492,7 @@ function regen(){
   if(k>0){save.lives=Math.min(MAXL,save.lives+k);save.lifeTs=save.lives>=MAXL?0:save.lifeTs+k*LIFE_MS}
 }
 function loseLife(){regen();save.lives=Math.max(0,save.lives-1);if(!save.lifeTs)save.lifeTs=Date.now();store.set()}
-function nextLifeIn(){if(save.lives>=MAXL||!save.lifeTs)return '';const ms=LIFE_MS-(Date.now()-save.lifeTs)%LIFE_MS;const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return tr(`${m} min ${String(s).padStart(2,'0')}`,`${m}:${String(s).padStart(2,'0')}`)}
+function nextLifeIn(){if(save.lives>=MAXL||!save.lifeTs)return '';const ms=LIFE_MS-(Date.now()-save.lifeTs)%LIFE_MS;const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return tr(`${m} min ${String(s).padStart(2,'0')}`,`${m}:${String(s).padStart(2,'0')}`,`${m}:${String(s).padStart(2,'0')}`)}
 function goLevel(L){
   save.run=null;regen();store.set();
   if(save.lives<=0)return noLives(L);
@@ -2498,11 +2500,11 @@ function goLevel(L){
 }
 function noLives(L){
   if(G){if(G.over)G.dead=true;renderUI()}
-  overlay(tr(`<h2>Plus de vies</h2><p>Une vie revient toutes les 20 minutes.</p><p class="sm">Prochaine vie dans ${nextLifeIn()}</p>`,`<h2>Out of lives</h2><p>You get one life back every 20 minutes.</p><p class="sm">Next life in ${nextLifeIn()}</p>`),[
-    {t:tr('+1 vie : regarder une pub','+1 life: watch an ad'),ad:1,f:()=>showAd(()=>{save.lives++;store.set();goLevel(L)})},
-    {t:tr('Remplir les 5 vies : 12 jetons','Refill all 5 lives: 12 gems'),p:1,off:save.gems<12,f:()=>{save.gems-=12;save.lives=MAXL;save.lifeTs=0;store.set();goLevel(L)}},
-    {t:tr('Boutique','Shop'),f:shop},
-    {t:tr('Attendre','Wait'),f:()=>toast(tr('Une vie revient toutes les 20 minutes : Menu > Vies','You get one life back every 20 minutes: Menu > Lives'))}]);
+  overlay(tr(`<h2>Plus de vies</h2><p>Une vie revient toutes les 20 minutes.</p><p class="sm">Prochaine vie dans ${nextLifeIn()}</p>`,`<h2>Out of lives</h2><p>You get one life back every 20 minutes.</p><p class="sm">Next life in ${nextLifeIn()}</p>`,`<h2>Keine Leben mehr</h2><p>Alle 20 Minuten bekommst du ein Leben zurück.</p><p class="sm">Nächstes Leben in ${nextLifeIn()}</p>`),[
+    {t:tr('+1 vie : regarder une pub','+1 life: watch an ad','+1 Leben: Werbung ansehen'),ad:1,f:()=>showAd(()=>{save.lives++;store.set();goLevel(L)})},
+    {t:tr('Remplir les 5 vies : 12 jetons','Refill all 5 lives: 12 gems','Alle 5 Leben auffüllen: 12 Juwelen'),p:1,off:save.gems<12,f:()=>{save.gems-=12;save.lives=MAXL;save.lifeTs=0;store.set();goLevel(L)}},
+    {t:tr('Boutique','Shop','Shop'),f:shop},
+    {t:tr('Attendre','Wait','Warten'),f:()=>toast(tr('Une vie revient toutes les 20 minutes : Menu > Vies','You get one life back every 20 minutes: Menu > Lives','Alle 20 Minuten bekommst du ein Leben zurück: Menü > Leben'))}]);
 }
 let adCb=null,adT=0;
 
@@ -2546,25 +2548,25 @@ function preload(k){
     .finally(()=>{loading[k]=null});
 }
 function adWhy(){
-  if(navigator.onLine===false)return tr('Pas de connexion Internet : impossible de charger une publicité','No Internet connection: the ad cannot be loaded');
-  if(adErr==='consent')return tr('Publicités en attente de votre choix de confidentialité','Ads are waiting for your privacy choice');
-  if(/no fill|no ad/.test(adErr))return tr('Aucune publicité à montrer pour le moment, réessayez dans quelques minutes','No ad to show right now, try again in a few minutes');
-  if(/network|connect|host|resolve|timeout|internal|unavailable/.test(adErr))return tr('Publicité injoignable : vérifiez votre connexion, un VPN, un DNS privé ou un bloqueur de publicité','Could not load the ad: check your connection, VPN, private DNS or ad blocker');
-  return tr('Pas de publicité disponible pour le moment, réessayez plus tard','No ad available right now, try again later');
+  if(navigator.onLine===false)return tr('Pas de connexion Internet : impossible de charger une publicité','No Internet connection: the ad cannot be loaded','Keine Internetverbindung: Die Werbung kann nicht geladen werden');
+  if(adErr==='consent')return tr('Publicités en attente de votre choix de confidentialité','Ads are waiting for your privacy choice','Werbung wartet noch auf deine Datenschutz-Auswahl');
+  if(/no fill|no ad/.test(adErr))return tr('Aucune publicité à montrer pour le moment, réessayez dans quelques minutes','No ad to show right now, try again in a few minutes','Gerade keine Werbung verfügbar, versuch es in ein paar Minuten noch einmal');
+  if(/network|connect|host|resolve|timeout|internal|unavailable/.test(adErr))return tr('Publicité injoignable : vérifiez votre connexion, un VPN, un DNS privé ou un bloqueur de publicité','Could not load the ad: check your connection, VPN, private DNS or ad blocker','Werbung nicht erreichbar: Prüfe Verbindung, VPN, privates DNS oder Werbeblocker');
+  return tr('Pas de publicité disponible pour le moment, réessayez plus tard','No ad available right now, try again later','Gerade keine Werbung verfügbar, versuch es später noch einmal');
 }
 async function nativeAd(cb,inter){
   const A=PLUG.AdMob,k=inter?'interstitial':'rewarded';
   if(inter&&!adFresh(k)){adsReady&&canAds?preload(k):initAds();return cb&&cb()} // jamais d'attente entre deux niveaux
   if(!adFresh(k)){
-    if(adBusy)return;adBusy=true;toast(tr('Chargement de la publicité…','Loading the ad…'));
+    if(adBusy)return;adBusy=true;toast(tr('Chargement de la publicité…','Loading the ad…','Werbung wird geladen …'));
     try{await adLimit((async()=>{if(!adsReady||!canAds)await initAds();await preload(k)})(),15000)}catch(e){if(!adErr)adErr='timeout'}
     adBusy=false;
     if(!adFresh(k)){if(!adForm)toast(adWhy());return}
   }
   loaded[k]=0;
   try{if(inter){await A.showInterstitial();cb&&cb()}
-    else{const r=await A.showRewardVideoAd();if(r)cb&&cb();else toast(tr('Publicité interrompue : pas de récompense','Ad closed early: no reward'))}}
-  catch(e){if(inter)cb&&cb();else toast(/dismiss|cancel/.test(adMsg(e)+String(e&&e.code).toLowerCase())?tr('Publicité interrompue : pas de récompense','Ad closed early: no reward'):tr('Publicité indisponible','Ad unavailable'))}
+    else{const r=await A.showRewardVideoAd();if(r)cb&&cb();else toast(tr('Publicité interrompue : pas de récompense','Ad closed early: no reward','Werbung abgebrochen: keine Belohnung'))}}
+  catch(e){if(inter)cb&&cb();else toast(/dismiss|cancel/.test(adMsg(e)+String(e&&e.code).toLowerCase())?tr('Publicité interrompue : pas de récompense','Ad closed early: no reward','Werbung abgebrochen: keine Belohnung'):tr('Publicité indisponible','Ad unavailable','Werbung nicht verfügbar'))}
   finally{setTimeout(()=>preload(k),500)}
 }
 if(NATIVE){
@@ -2580,7 +2582,7 @@ let IAP=null;
 function grantOffer(k,txId){
   save.tx=save.tx||[];if(txId&&save.tx.includes(txId))return;if(txId){save.tx.push(txId);if(save.tx.length>60)save.tx.shift()}
   const o=OFFERS[k];if(o.r&&!(SKU_ONCE[k]&&save[k]))give(o.r);
-  if(k==='noads')save.noAds=true;if(k==='pass')save.pass=true;if(o.once)save[k]=true;store.set();renderUI();toast(tr('Merci pour votre achat','Thank you for your purchase'))}
+  if(k==='noads')save.noAds=true;if(k==='pass')save.pass=true;if(o.once)save[k]=true;store.set();renderUI();toast(tr('Merci pour votre achat','Thank you for your purchase','Danke für deinen Kauf'))}
 function initIAP(){
   const C=window.CdvPurchase;if(!NATIVE||!C)return;const st=C.store,T=C.ProductType,P=C.Platform.GOOGLE_PLAY;
   st.register(Object.keys(SKU).map(k=>({id:SKU[k],type:SKU_ONCE[k]?T.NON_CONSUMABLE:T.CONSUMABLE,platform:P})));
@@ -2588,16 +2590,16 @@ function initIAP(){
   st.when().approved(t=>{for(const p of t.products){const k=keyOf(p.id);if(k)grantOffer(k,t.transactionId+':'+p.id)}t.finish()})
     .productUpdated(p=>{const k=keyOf(p.id);if(k&&p.pricing&&p.pricing.price)OFFERS[k].price=p.pricing.price;
       if(k&&SKU_ONCE[k]&&p.owned){if(k==='noads')save.noAds=true;if(k==='pass')save.pass=true;save[k]=true;store.set()}});
-  st.error(e=>{if(e&&e.code!==C.ErrorCode.PAYMENT_CANCELLED)toast(tr('Achat impossible pour le moment','Purchase not possible right now'))});
+  st.error(e=>{if(e&&e.code!==C.ErrorCode.PAYMENT_CANCELLED)toast(tr('Achat impossible pour le moment','Purchase not possible right now','Kauf gerade nicht möglich'))});
   st.initialize([P]).then(()=>{IAP=st}).catch(()=>{});
 }
 function nativeBuy(k){
-  if(!IAP){toast(tr('Boutique Google Play indisponible : vérifiez la connexion','Google Play store unavailable: check your connection'));return}
+  if(!IAP){toast(tr('Boutique Google Play indisponible : vérifiez la connexion','Google Play store unavailable: check your connection','Google Play Store nicht erreichbar: Prüfe deine Verbindung'));return}
   const p=IAP.get(SKU[k],window.CdvPurchase.Platform.GOOGLE_PLAY),off=p&&p.getOffer();
-  if(!off){toast(tr('Produit indisponible pour le moment','Product unavailable right now'));return}
-  off.order().then(r=>{if(r&&r.isError&&r.code!==window.CdvPurchase.ErrorCode.PAYMENT_CANCELLED)toast(tr('Achat impossible pour le moment','Purchase not possible right now'))});
+  if(!off){toast(tr('Produit indisponible pour le moment','Product unavailable right now','Produkt gerade nicht verfügbar'));return}
+  off.order().then(r=>{if(r&&r.isError&&r.code!==window.CdvPurchase.ErrorCode.PAYMENT_CANCELLED)toast(tr('Achat impossible pour le moment','Purchase not possible right now','Kauf gerade nicht möglich'))});
 }
-function restoreBuys(){if(IAP)IAP.restorePurchases().then(()=>toast(tr('Achats vérifiés','Purchases checked'))).catch(()=>toast(tr('Vérification impossible','Could not check purchases')))}
+function restoreBuys(){if(IAP)IAP.restorePurchases().then(()=>toast(tr('Achats vérifiés','Purchases checked','Käufe geprüft'))).catch(()=>toast(tr('Vérification impossible','Could not check purchases','Prüfung nicht möglich')))}
 
 // Sauvegarde : copie dans le stockage de l'appli (sauvegardé par Android), en plus du navigateur intégré
 function nativeSave(){if(NATIVE&&PLUG.Preferences)PLUG.Preferences.set({key:'atelierDore.v1',value:JSON.stringify(save)}).catch(()=>{})}
@@ -2605,21 +2607,21 @@ async function nativeLoad(){if(!NATIVE||!PLUG.Preferences)return null;try{const 
 function showAd(cb,inter){
   if(NATIVE)return nativeAd(cb,inter);
   adCb=cb;const box=$('adbox');let n=inter?4:6;
-  $('adT').textContent=inter?tr('Publicité','Ad'):tr('Publicité récompensée','Rewarded ad');$('adC').textContent=n;$('adX').style.display='none';box.classList.add('show');
+  $('adT').textContent=inter?tr('Publicité','Ad','Werbung'):tr('Publicité récompensée','Rewarded ad','Werbung mit Belohnung');$('adC').textContent=n;$('adX').style.display='none';box.classList.add('show');
   clearInterval(adT);adT=setInterval(()=>{n--;$('adC').textContent=n>0?n:'';if(n<=0){clearInterval(adT);$('adX').style.display='inline-block';$('adX').focus()}},1000);
 }
 $('adX').onclick=()=>{$('adbox').classList.remove('show');const f=adCb;adCb=null;f&&f()};
-const BOOST={driver:{get n(){return tr('Tournevis','Screwdriver')},get c(){return tr('Tourn','Driver')},get d(){return tr('retire n\'importe quelle vis, même bloquée','removes any screw, even a blocked one')},price:90},
-  slot:{get n(){return tr('Case +1','Extra slot')},get c(){return tr('Case','Slot')},get d(){return tr('une place de plus sur le plateau','one more place on the tray')},price:120},
-  magnet:{get n(){return tr('Aimant','Magnet')},get c(){return tr('Aiman','Magnet')},get d(){return tr('remplit d\'un coup les écrins ouverts','fills the open boxes in one go')},price:150}};
-const qte=(k,v)=>LANG==='en'?`${v} ${BOOST[k].n.toLowerCase()}${v>1?'s':''}`:`${v} ${BOOST[k].n.toLowerCase()}`;
+const BOOST={driver:{get n(){return tr('Tournevis','Screwdriver','Schrauber')},get c(){return tr('Tourn','Driver','Schr.')},get d(){return tr('retire n\'importe quelle vis, même bloquée','removes any screw, even a blocked one','entfernt jede Schraube, auch eine blockierte')},price:90},
+  slot:{get n(){return tr('Case +1','Extra slot','Extraplatz')},get c(){return tr('Case','Slot','Platz')},get d(){return tr('une place de plus sur le plateau','one more place on the tray','ein Platz mehr auf der Ablage')},price:120},
+  magnet:{get n(){return tr('Aimant','Magnet','Magnet')},get c(){return tr('Aiman','Magnet','Magnet')},get d(){return tr('remplit d\'un coup les écrins ouverts','fills the open boxes in one go','füllt die offenen Schatullen auf einen Schlag')},price:150}};
+const qte=(k,v)=>LANG==='de'?`${v} ${v>1?{driver:'Schrauber',slot:'Extraplätze',magnet:'Magnete'}[k]:BOOST[k].n}`:LANG==='en'?`${v} ${BOOST[k].n.toLowerCase()}${v>1?'s':''}`:`${v} ${BOOST[k].n.toLowerCase()}`;
 function buyBooster(k){
   const B=BOOST[k];
-  overlay(`<h2>${B.n}</h2><p>${B.d}.</p><p class="sm">${tr(`Vous en avez ${save[k]}.`,`You have ${save[k]}.`)}</p>`,[
-    {t:tr('+1 gratuit : regarder une pub','+1 free: watch an ad'),ad:1,off:G.adsUsed>=3,f:()=>showAd(()=>{G.adsUsed++;save[k]++;store.set();renderUI();toast('+'+qte(k,1))})},
-    {t:tr(`Acheter 1 : ${B.price} pièces`,`Buy 1: ${B.price} coins`),p:1,off:save.coins<B.price,f:()=>{save.coins-=B.price;save[k]++;store.set();renderUI();toast('+'+qte(k,1))}},
-    {t:tr('Acheter 3 : 8 jetons','Buy 3: 8 gems'),off:save.gems<8,f:()=>{save.gems-=8;save[k]+=3;store.set();renderUI();toast('+'+qte(k,3))}},
-    {t:tr('Fermer','Close'),f:()=>{}}]);
+  overlay(`<h2>${B.n}</h2><p>${B.d}.</p><p class="sm">${tr(`Vous en avez ${save[k]}.`,`You have ${save[k]}.`,`Du hast ${save[k]}.`)}</p>`,[
+    {t:tr('+1 gratuit : regarder une pub','+1 free: watch an ad','+1 gratis: Werbung ansehen'),ad:1,off:G.adsUsed>=3,f:()=>showAd(()=>{G.adsUsed++;save[k]++;store.set();renderUI();toast('+'+qte(k,1))})},
+    {t:tr(`Acheter 1 : ${B.price} pièces`,`Buy 1: ${B.price} coins`,`1 kaufen: ${B.price} Münzen`),p:1,off:save.coins<B.price,f:()=>{save.coins-=B.price;save[k]++;store.set();renderUI();toast('+'+qte(k,1))}},
+    {t:tr('Acheter 3 : 8 jetons','Buy 3: 8 gems','3 kaufen: 8 Juwelen'),off:save.gems<8,f:()=>{save.gems-=8;save[k]+=3;store.set();renderUI();toast('+'+qte(k,3))}},
+    {t:tr('Fermer','Close','Schließen'),f:()=>{}}]);
 }
 function magnet(){
   if(busy||G.over)return;
@@ -2629,7 +2631,7 @@ function magnet(){
     for(let i=0;i<G.tray.length&&b.n<3;i++)if(G.tray[i]===b.col){G.tray[i]=null;b.n++;moved++}
     for(const s of G.S){if(b.n>=3)break;if(s.done||s.col!==b.col||G.placed<(s.lock||0))continue;s.done=true;animateOut(s);b.n++;moved++;G.placed++;if(--G.left[s.piece]===0){G.alive[s.piece]=false;fallPiece(G.pieces[s.piece])}}
   });
-  if(!moved)return toast(tr('Rien à attirer pour l\'instant','No matching screw right now'));
+  if(!moved)return toast(tr('Rien à attirer pour l\'instant','No matching screw right now','Gerade keine passende Schraube'));
   save.magnet--;store.set();SFX.unscrew();SFX.chime();renderUI();updLocks();
   const full=G.boxes.findIndex(b=>b&&b.n===3);if(full>=0)completeBox(full);
 }
@@ -2637,79 +2639,79 @@ function bonusBox(){
   if(G.over||G.bonus)return;
   const open=()=>{G.bonus=true;const b=nextBox(G);G.boxes.push(b);const bi=G.boxes.length-1;
     if(b)for(let i=0;i<G.tray.length&&b.n<3;i++)if(G.tray[i]===b.col){G.tray[i]=null;b.n++}
-    renderUI();toast(tr('Écrin bonus ouvert pour ce niveau','Bonus box open for this level'));if(b&&b.n===3)completeBox(bi);else if(!b&&G.boxes.every(x=>!x))win()};
-  overlay(tr(`<h2>Écrin bonus</h2><p>Un troisième écrin ouvert pour tout ce niveau : beaucoup plus facile.</p>`,`<h2>Bonus box</h2><p>A third box stays open for this whole level: much easier.</p>`),[
-    {t:tr('Ouvrir : regarder une pub','Open: watch an ad'),ad:1,f:()=>showAd(open)},
-    {t:tr('Ouvrir : 10 jetons','Open: 10 gems'),p:1,off:save.gems<10,f:()=>{save.gems-=10;store.set();open()}},
-    {t:tr('Fermer','Close'),f:()=>{}}]);
+    renderUI();toast(tr('Écrin bonus ouvert pour ce niveau','Bonus box open for this level','Bonusbox für dieses Level geöffnet'));if(b&&b.n===3)completeBox(bi);else if(!b&&G.boxes.every(x=>!x))win()};
+  overlay(tr(`<h2>Écrin bonus</h2><p>Un troisième écrin ouvert pour tout ce niveau : beaucoup plus facile.</p>`,`<h2>Bonus box</h2><p>A third box stays open for this whole level: much easier.</p>`,`<h2>Bonusbox</h2><p>Eine dritte Schatulle bleibt das ganze Level offen: viel einfacher.</p>`),[
+    {t:tr('Ouvrir : regarder une pub','Open: watch an ad','Öffnen: Werbung ansehen'),ad:1,f:()=>showAd(open)},
+    {t:tr('Ouvrir : 10 jetons','Open: 10 gems','Öffnen: 10 Juwelen'),p:1,off:save.gems<10,f:()=>{save.gems-=10;store.set();open()}},
+    {t:tr('Fermer','Close','Schließen'),f:()=>{}}]);
 }
 /* Récompense du jour + roue */
 const DAILY=[{coins:50},{driver:1},{coins:100},{slot:1},{gems:5},{magnet:1},{gems:10,coins:200}];
-const fmt=r=>Object.entries(r).map(([k,v])=>k==='coins'?`${v} ${tr('pièces','coins')}`:k==='gems'?`${v} ${tr('jetons','gems')}`:qte(k,v)).join(' + ');
+const fmt=r=>Object.entries(r).map(([k,v])=>k==='coins'?`${v} ${tr('pièces','coins','Münzen')}`:k==='gems'?`${v} ${tr('jetons','gems','Juwelen')}`:qte(k,v)).join(' + ');
 const give=r=>{for(const k in r)save[k]+=r[k];store.set();renderUI()};
 function daily(force){
   const t=today();if(save.lastDaily===t&&!force)return false;
   const y=new Date(Date.now()-864e5),yy=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
   if(save.lastDaily!==yy)save.day=0;
   const d=save.day%7,r=DAILY[d];
-  overlay(`<h2>${tr('Cadeau du jour','Daily gift')}</h2><p>${tr('Revenez chaque jour : le 7e jour est le plus beau.','Come back every day: day 7 is the best one.')}</p><div class="days">${DAILY.map((x,i)=>`<div class="${i<d?'got':i===d?'today':''}">${tr('J','D')}${i+1}<br>${i===6?tr('Coffre','Chest'):x.coins?x.coins:x.gems?x.gems+tr(' j.',' gems'):BOOST[Object.keys(x)[0]].c}</div>`).join('')}</div><p style="text-align:center">${tr("Aujourd'hui :",'Today:')} <b style="color:var(--gold)">${fmt(r)}</b></p>`,[
-    {t:tr('Récupérer ×2 (pub)','Collect ×2 (ad)'),ad:1,f:()=>showAd(()=>{give(r);give(r);claimDay(t)})},
-    {t:tr('Récupérer','Collect'),p:1,f:()=>{give(r);claimDay(t)}}],true);
+  overlay(`<h2>${tr('Cadeau du jour','Daily gift','Tagesgeschenk')}</h2><p>${tr('Revenez chaque jour : le 7e jour est le plus beau.','Come back every day: day 7 is the best one.','Komm jeden Tag wieder: Tag 7 ist der schönste.')}</p><div class="days">${DAILY.map((x,i)=>`<div class="${i<d?'got':i===d?'today':''}">${tr('J','D','T')}${i+1}<br>${i===6?tr('Coffre','Chest','Truhe'):x.coins?x.coins:x.gems?x.gems+tr(' j.',' gems',' Juw.'):BOOST[Object.keys(x)[0]].c}</div>`).join('')}</div><p style="text-align:center">${tr("Aujourd'hui :",'Today:','Heute:')} <b style="color:var(--gold)">${fmt(r)}</b></p>`,[
+    {t:tr('Récupérer ×2 (pub)','Collect ×2 (ad)','×2 abholen (Werbung)'),ad:1,f:()=>showAd(()=>{give(r);give(r);claimDay(t)})},
+    {t:tr('Récupérer','Collect','Abholen'),p:1,f:()=>{give(r);claimDay(t)}}],true);
   return true;
 }
-function claimDay(t){save.lastDaily=t;save.day=(save.day+1)%7;store.set();toast(tr('Cadeau récupéré','Gift collected'))}
+function claimDay(t){save.lastDaily=t;save.day=(save.day+1)%7;store.set();toast(tr('Cadeau récupéré','Gift collected','Geschenk abgeholt'))}
 const WHEEL=[{coins:25},{driver:1},{coins:60},{gems:3},{slot:1},{coins:120},{magnet:1},{gems:10}];
 const WCOL=['#e7c77a','#7b2f1f','#e7c77a','#5b3a24','#e7c77a','#7b2f1f','#e7c77a','#2b2120'];
 function wheel(){
   const t=today();if(save.spinDay!==t){save.spinDay=t;save.spins=1;save.adSpins=3;store.set()}
   const seg=360/WHEEL.length;
-  overlay(`<h2>${tr('Roue de la fortune','Lucky wheel')}</h2><div class="pin"></div><div class="wheel" id="wh" style="background:conic-gradient(${WCOL.map((c,i)=>`${c} ${i*seg}deg ${(i+1)*seg}deg`).join(',')})">${WHEEL.map((w,i)=>`<span style="transform:rotate(${i*seg+seg/2-90}deg);color:${i%2?'#f1e6cf':'#1a0f08'}">${w.coins?w.coins+tr(' p.',' coins'):w.gems?w.gems+tr(' jetons',' gems'):BOOST[Object.keys(w)[0]].n}</span>`).join('')}</div><p class="note">${tr("1 tour gratuit par jour, puis jusqu'à 3 tours avec une pub.",'1 free spin a day, then up to 3 spins with an ad.')}</p>`,[
-    {t:save.spins?tr('Tourner (gratuit)','Spin (free)'):tr(`Tourner : regarder une pub (${save.adSpins})`,`Spin: watch an ad (${save.adSpins})`),p:!!save.spins,ad:!save.spins,off:!save.spins&&!save.adSpins,f:()=>{const go=()=>spin(seg);if(save.spins){save.spins--;go()}else{save.adSpins--;showAd(go)}}},
-    {t:tr('Fermer','Close'),f:()=>{}}],true);
+  overlay(`<h2>${tr('Roue de la fortune','Lucky wheel','Glücksrad')}</h2><div class="pin"></div><div class="wheel" id="wh" style="background:conic-gradient(${WCOL.map((c,i)=>`${c} ${i*seg}deg ${(i+1)*seg}deg`).join(',')})">${WHEEL.map((w,i)=>`<span style="transform:rotate(${i*seg+seg/2-90}deg);color:${i%2?'#f1e6cf':'#1a0f08'}">${w.coins?w.coins+tr(' p.',' coins',' Mü.'):w.gems?w.gems+tr(' jetons',' gems',' Juw.'):BOOST[Object.keys(w)[0]].n}</span>`).join('')}</div><p class="note">${tr("1 tour gratuit par jour, puis jusqu'à 3 tours avec une pub.",'1 free spin a day, then up to 3 spins with an ad.','1 Gratisdreh pro Tag, danach bis zu 3 weitere mit Werbung.')}</p>`,[
+    {t:save.spins?tr('Tourner (gratuit)','Spin (free)','Drehen (gratis)'):tr(`Tourner : regarder une pub (${save.adSpins})`,`Spin: watch an ad (${save.adSpins})`,`Drehen: Werbung ansehen (${save.adSpins})`),p:!!save.spins,ad:!save.spins,off:!save.spins&&!save.adSpins,f:()=>{const go=()=>spin(seg);if(save.spins){save.spins--;go()}else{save.adSpins--;showAd(go)}}},
+    {t:tr('Fermer','Close','Schließen'),f:()=>{}}],true);
 }
 function spin(seg){
   wheel();const i=Math.floor(Math.random()*WHEEL.length),w=$('wh'),turn=360*5+(360-(i*seg+seg/2));
   $('card').querySelectorAll('button').forEach(b=>b.disabled=true);
   requestAnimationFrame(()=>{w.style.transform=`rotate(${turn}deg)`});
-  setTimeout(()=>{give(WHEEL[i]);SFX.chime();overlay(`<h2>${tr('Gagné !','You won!')}</h2><p style="font-size:22px"><b style="color:var(--gold)">${fmt(WHEEL[i])}</b></p>`,[{t:tr('Super','Great'),p:1,f:()=>{}},{t:tr('Rejouer la roue','Spin again'),f:wheel}])},3400);
+  setTimeout(()=>{give(WHEEL[i]);SFX.chime();overlay(`<h2>${tr('Gagné !','You won!','Gewonnen!')}</h2><p style="font-size:22px"><b style="color:var(--gold)">${fmt(WHEEL[i])}</b></p>`,[{t:tr('Super','Great','Super'),p:1,f:()=>{}},{t:tr('Rejouer la roue','Spin again','Noch einmal drehen'),f:wheel}])},3400);
 }
 /* Pass Doré */
 const PASS=Array.from({length:20},(_,i)=>({stars:(i+1)*3,free:i%4===3?{gems:5}:i%2?{driver:1}:{coins:60+i*10},gold:i%5===4?{gems:25}:i%2?{magnet:1}:{coins:200+i*20,slot:1}}));
 function passView(){
   const row=(p,i)=>{const ok=save.stars>=p.stars,f=save.passClaim['f'+i],g=save.passClaim['g'+i];
-    return `<div class="tier"><p class="th">${p.stars} ${tr('étoiles','stars')}${ok?'':tr(' · encore '+(p.stars-save.stars),' · '+(p.stars-save.stars)+' to go')}</p><div class="row"><div class="tx"><b>${tr('Gratuit','Free')}</b><span>${fmt(p.free)}</span></div><button data-c="f${i}" ${!ok||f?'disabled':''}>${f?tr('Reçu','Claimed'):tr('Prendre','Claim')}</button></div><div class="row best"><div class="tx"><b style="color:var(--gold)">${tr('Doré','Golden')}</b><span>${fmt(p.gold)}</span></div><button data-c="g${i}" ${!ok||g||!save.pass?'disabled':''}>${g?tr('Reçu','Claimed'):save.pass?tr('Prendre','Claim'):tr('Verrouillé','Locked')}</button></div></div>`};
-  overlay(`<h2>${tr('Pass Doré','Golden Pass')}</h2><p style="text-align:center">${tr('Gagnez une étoile par niveau réussi. Vous avez','Earn one star for every level you finish. You have')} <b style="color:var(--gold)">${save.stars}</b> ${tr('étoiles','stars')}.</p>${save.pass?'':`<div class="row best"><div class="tx"><b>${tr('Débloquer le Pass Doré','Unlock the Golden Pass')}</b><span>${tr('toutes les récompenses dorées, déjà gagnées comprises','every golden reward, including those already earned')}</span></div><button id="buyPass">${prix(OFFERS.pass.price)}</button></div>`}${PASS.map(row).join('')}`,[{t:tr('Fermer','Close'),f:()=>{}}],true);
+    return `<div class="tier"><p class="th">${p.stars} ${tr('étoiles','stars','Sterne')}${ok?'':tr(' · encore '+(p.stars-save.stars),' · '+(p.stars-save.stars)+' to go',' · noch '+(p.stars-save.stars))}</p><div class="row"><div class="tx"><b>${tr('Gratuit','Free','Gratis')}</b><span>${fmt(p.free)}</span></div><button data-c="f${i}" ${!ok||f?'disabled':''}>${f?tr('Reçu','Claimed','Erhalten'):tr('Prendre','Claim','Abholen')}</button></div><div class="row best"><div class="tx"><b style="color:var(--gold)">${tr('Doré','Golden','Gold')}</b><span>${fmt(p.gold)}</span></div><button data-c="g${i}" ${!ok||g||!save.pass?'disabled':''}>${g?tr('Reçu','Claimed','Erhalten'):save.pass?tr('Prendre','Claim','Abholen'):tr('Verrouillé','Locked','Gesperrt')}</button></div></div>`};
+  overlay(`<h2>${tr('Pass Doré','Golden Pass','Goldpass')}</h2><p style="text-align:center">${tr('Gagnez une étoile par niveau réussi. Vous avez','Earn one star for every level you finish. You have','Für jedes geschaffte Level gibt es einen Stern. Deine Sterne:')} <b style="color:var(--gold)">${save.stars}</b>${tr(' étoiles',' stars','')}.</p>${save.pass?'':`<div class="row best"><div class="tx"><b>${tr('Débloquer le Pass Doré','Unlock the Golden Pass','Goldpass freischalten')}</b><span>${tr('toutes les récompenses dorées, déjà gagnées comprises','every golden reward, including those already earned','alle Goldbelohnungen, auch die bereits verdienten')}</span></div><button id="buyPass">${prix(OFFERS.pass.price)}</button></div>`}${PASS.map(row).join('')}`,[{t:tr('Fermer','Close','Schließen'),f:()=>{}}],true);
   $('card').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,i=+c.slice(1);give(c[0]==='f'?PASS[i].free:PASS[i].gold);save.passClaim[c]=1;store.set();passView()});
   const bp=$('buyPass');if(bp)bp.onclick=()=>buy('pass');
 }
 /* Boutique (achats simulés dans la version test) */
-const prix=p=>tr(p,String(p).replace(/^(\d+),(\d\d)\s€$/,'€$1.$2')); // Google Play fournit ensuite le vrai prix du pays
+const prix=p=>tr(p,String(p).replace(/^(\d+),(\d\d)\s€$/,'€$1.$2'),p); // Google Play fournit ensuite le vrai prix du pays
 const OFFERS={
-  starter:{get t(){return tr('Pack Débutant','Starter Pack')},get d(){return tr('500 pièces, 3 de chaque aide, 20 jetons · une seule fois','500 coins, 3 of each booster, 20 gems · one time only')},price:'1,99 €',r:{coins:500,driver:3,slot:3,magnet:3,gems:20},once:1},
-  noads:{get t(){return tr('Sans publicité','No Ads')},get d(){return tr('plus aucune pub imposée, + 200 pièces · les pubs bonus restent disponibles si vous le voulez','no more forced ads, + 200 coins · bonus ads stay available if you want them')},price:'4,99 €',r:{coins:200}},
-  pass:{get t(){return tr('Pass Doré','Golden Pass')},get d(){return tr('débloque toutes les récompenses dorées du pass','unlocks every golden reward of the pass')},price:'7,99 €'},
-  g1:{get t(){return tr('50 jetons','50 gems')},d:'',price:'1,99 €',r:{gems:50}},
-  g2:{get t(){return tr('150 jetons','150 gems')},get d(){return tr('le plus populaire','most popular')},price:'4,99 €',r:{gems:150}},
-  g3:{get t(){return tr('400 jetons','400 gems')},get d(){return tr('+ 1 500 pièces offertes','+ 1,500 free coins')},price:'9,99 €',r:{gems:400,coins:1500}},
-  g4:{get t(){return tr('1 000 jetons','1,000 gems')},get d(){return tr('+ 5 000 pièces offertes · meilleur prix','+ 5,000 free coins · best value')},price:'19,99 €',r:{gems:1000,coins:5000}}
+  starter:{get t(){return tr('Pack Débutant','Starter Pack','Starterpaket')},get d(){return tr('500 pièces, 3 de chaque aide, 20 jetons · une seule fois','500 coins, 3 of each booster, 20 gems · one time only','500 Münzen, je 3 Hilfen, 20 Juwelen · nur einmal')},price:'1,99 €',r:{coins:500,driver:3,slot:3,magnet:3,gems:20},once:1},
+  noads:{get t(){return tr('Sans publicité','No Ads','Ohne Werbung')},get d(){return tr('plus aucune pub imposée, + 200 pièces · les pubs bonus restent disponibles si vous le voulez','no more forced ads, + 200 coins · bonus ads stay available if you want them','keine Zwangswerbung mehr, + 200 Münzen · Bonuswerbung bleibt auf Wunsch verfügbar')},price:'4,99 €',r:{coins:200}},
+  pass:{get t(){return tr('Pass Doré','Golden Pass','Goldpass')},get d(){return tr('débloque toutes les récompenses dorées du pass','unlocks every golden reward of the pass','schaltet alle Goldbelohnungen des Passes frei')},price:'7,99 €'},
+  g1:{get t(){return tr('50 jetons','50 gems','50 Juwelen')},d:'',price:'1,99 €',r:{gems:50}},
+  g2:{get t(){return tr('150 jetons','150 gems','150 Juwelen')},get d(){return tr('le plus populaire','most popular','am beliebtesten')},price:'4,99 €',r:{gems:150}},
+  g3:{get t(){return tr('400 jetons','400 gems','400 Juwelen')},get d(){return tr('+ 1 500 pièces offertes','+ 1,500 free coins','+ 1.500 Münzen geschenkt')},price:'9,99 €',r:{gems:400,coins:1500}},
+  g4:{get t(){return tr('1 000 jetons','1,000 gems','1.000 Juwelen')},get d(){return tr('+ 5 000 pièces offertes · meilleur prix','+ 5,000 free coins · best value','+ 5.000 Münzen geschenkt · bester Preis')},price:'19,99 €',r:{gems:1000,coins:5000}}
 };
 function buy(k){
   if(NATIVE)return nativeBuy(k);
   const o=OFFERS[k];
-  overlay(`<h2>${o.t}</h2><p>${o.d||''}</p><p style="font-size:22px;text-align:center"><b style="color:var(--gold)">${prix(o.price)}</b></p>${NATIVE?'':`<p class="note">${tr("Version test : l'achat est simulé, aucun paiement. Dans l'appli Android, le paiement passe par Google Play.",'Test version: purchases are simulated, no payment. In the Android app, payment goes through Google Play.')}</p>`}`,[
-    {t:tr('Acheter (simulation)','Buy (simulation)'),p:1,f:()=>{if(o.r)give(o.r);if(k==='noads')save.noAds=true;if(k==='pass')save.pass=true;if(o.once)save[k]=true;store.set();renderUI();toast(tr('Merci pour votre achat','Thank you for your purchase'));k==='pass'?passView():shop()}},
-    {t:tr('Retour','Back'),f:shop}]);
+  overlay(`<h2>${o.t}</h2><p>${o.d||''}</p><p style="font-size:22px;text-align:center"><b style="color:var(--gold)">${prix(o.price)}</b></p>${NATIVE?'':`<p class="note">${tr("Version test : l'achat est simulé, aucun paiement. Dans l'appli Android, le paiement passe par Google Play.",'Test version: purchases are simulated, no payment. In the Android app, payment goes through Google Play.','Testversion: Der Kauf wird nur simuliert, keine Zahlung. In der Android-App läuft die Zahlung über Google Play.')}</p>`}`,[
+    {t:tr('Acheter (simulation)','Buy (simulation)','Kaufen (Simulation)'),p:1,f:()=>{if(o.r)give(o.r);if(k==='noads')save.noAds=true;if(k==='pass')save.pass=true;if(o.once)save[k]=true;store.set();renderUI();toast(tr('Merci pour votre achat','Thank you for your purchase','Danke für deinen Kauf'));k==='pass'?passView():shop()}},
+    {t:tr('Retour','Back','Zurück'),f:shop}]);
 }
 function shop(){
-  const o=k=>{const x=OFFERS[k];const done=(x.once&&save[k])||(k==='noads'&&save.noAds)||(k==='pass'&&save.pass);return `<div class="row${k==='g2'||k==='starter'?' best':''}"><div class="tx"><b>${x.t}</b><span>${x.d}</span></div><button data-b="${k}" ${done?'disabled':''}>${done?tr('Acheté','Owned'):prix(x.price)}</button></div>`};
-  overlay(`<h2>${tr('Boutique','Shop')}</h2>
-  <div class="sec">${tr('Offres','Offers')}</div>${o('starter')}${o('noads')}${o('pass')}
-  <div class="sec">${tr('Jetons','Gems')}</div>${['g1','g2','g3','g4'].map(o).join('')}
-  <div class="sec">${tr('Gratuit','Free')}</div>
-  <div class="row"><div class="tx"><b>${tr('50 pièces','50 coins')}</b><span>${tr(`en regardant une pub (${Math.max(0,5-(save.freeAds||0))} restantes aujourd'hui)`,`for watching an ad (${Math.max(0,5-(save.freeAds||0))} left today)`)}</span></div><button class="ad" id="freeC" ${(save.freeAds||0)>=5?'disabled':''}>${tr('Pub','Ad')}</button></div>
-  <div class="sec">${tr('Aides contre pièces','Boosters for coins')}</div>${Object.keys(BOOST).map(k=>`<div class="row"><div class="tx"><b>${BOOST[k].n}</b><span>${BOOST[k].d} · ${tr('vous en avez','you have')} ${save[k]}</span></div><button data-p="${k}" ${save.coins<BOOST[k].price?'disabled':''}>${BOOST[k].price}${tr(' p.',' coins')}</button></div>`).join('')}
-  <div class="row"><div class="tx"><b>${tr('500 pièces','500 coins')}</b><span>${tr('échange contre 20 jetons','in exchange for 20 gems')}</span></div><button id="swap" ${save.gems<20?'disabled':''}>${tr('20 j.','20 gems')}</button></div>
-  ${NATIVE?'':`<p class="note">${tr('Version test : les achats sont simulés, aucun paiement réel.','Test version: purchases are simulated, no real payment.')}</p>`}`,[{t:tr('Fermer','Close'),f:()=>{}}],true);
+  const o=k=>{const x=OFFERS[k];const done=(x.once&&save[k])||(k==='noads'&&save.noAds)||(k==='pass'&&save.pass);return `<div class="row${k==='g2'||k==='starter'?' best':''}"><div class="tx"><b>${x.t}</b><span>${x.d}</span></div><button data-b="${k}" ${done?'disabled':''}>${done?tr('Acheté','Owned','Gekauft'):prix(x.price)}</button></div>`};
+  overlay(`<h2>${tr('Boutique','Shop','Shop')}</h2>
+  <div class="sec">${tr('Offres','Offers','Angebote')}</div>${o('starter')}${o('noads')}${o('pass')}
+  <div class="sec">${tr('Jetons','Gems','Juwelen')}</div>${['g1','g2','g3','g4'].map(o).join('')}
+  <div class="sec">${tr('Gratuit','Free','Gratis')}</div>
+  <div class="row"><div class="tx"><b>${tr('50 pièces','50 coins','50 Münzen')}</b><span>${tr(`en regardant une pub (${Math.max(0,5-(save.freeAds||0))} restantes aujourd'hui)`,`for watching an ad (${Math.max(0,5-(save.freeAds||0))} left today)`,`für eine angesehene Werbung (heute noch ${Math.max(0,5-(save.freeAds||0))})`)}</span></div><button class="ad" id="freeC" ${(save.freeAds||0)>=5?'disabled':''}>${tr('Pub','Ad','Werbung')}</button></div>
+  <div class="sec">${tr('Aides contre pièces','Boosters for coins','Hilfen gegen Münzen')}</div>${Object.keys(BOOST).map(k=>`<div class="row"><div class="tx"><b>${BOOST[k].n}</b><span>${BOOST[k].d} · ${tr('vous en avez','you have','du hast')} ${save[k]}</span></div><button data-p="${k}" ${save.coins<BOOST[k].price?'disabled':''}>${BOOST[k].price}${tr(' p.',' coins',' Mü.')}</button></div>`).join('')}
+  <div class="row"><div class="tx"><b>${tr('500 pièces','500 coins','500 Münzen')}</b><span>${tr('échange contre 20 jetons','in exchange for 20 gems','im Tausch gegen 20 Juwelen')}</span></div><button id="swap" ${save.gems<20?'disabled':''}>${tr('20 j.','20 gems','20 Juw.')}</button></div>
+  ${NATIVE?'':`<p class="note">${tr('Version test : les achats sont simulés, aucun paiement réel.','Test version: purchases are simulated, no real payment.','Testversion: Käufe werden nur simuliert, keine echte Zahlung.')}</p>`}`,[{t:tr('Fermer','Close','Schließen'),f:()=>{}}],true);
   $('card').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>buy(b.dataset.b));
   $('card').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;save.coins-=BOOST[k].price;save[k]++;store.set();renderUI();shop()});
   $('swap').onclick=()=>{save.gems-=20;save.coins+=500;store.set();renderUI();shop()};
@@ -2717,20 +2719,20 @@ function shop(){
 }
 function menu(){
   regen();
-  overlay(`<h2>Menu</h2>
-  <div class="row"><div class="tx"><b>${tr('Boutique','Shop')}</b><span>${tr('jetons, offres, aides','gems, offers, boosters')}</span></div><button id="mShop">${tr('Ouvrir','Open')}</button></div>
-  <div class="row"><div class="tx"><b>${tr('Pass Doré','Golden Pass')}</b><span>${save.stars} ${save.stars>1?tr('étoiles gagnées','stars earned'):tr('étoile gagnée','star earned')}</span></div><button id="mPass">${tr('Voir','View')}</button></div>
-  <div class="row"><div class="tx"><b>${tr('Roue de la fortune','Lucky wheel')}</b><span>${tr('1 tour gratuit chaque jour','1 free spin every day')}</span></div><button id="mWheel">${tr('Tourner','Spin')}</button></div>
-  <div class="row"><div class="tx"><b>${tr('Cadeau du jour','Daily gift')}</b><span>${save.lastDaily===today()?tr('déjà récupéré aujourd\'hui','already collected today'):tr('à récupérer','ready to collect')}</span></div><button id="mDaily" ${save.lastDaily===today()?'disabled':''}>${tr('Prendre','Claim')}</button></div>
-  <div class="row"><div class="tx"><b>${tr('Vies :','Lives:')} ${save.lives}/5</b><span>${save.lives<5?tr('prochaine dans ','next one in ')+nextLifeIn():tr('pleines','full')}</span></div><button class="ad" id="mLife" ${save.lives>=5?'disabled':''}>${tr('+1 (pub)','+1 (ad)')}</button></div>
-  <div class="row"><div class="tx"><b>${tr('Recommencer le niveau','Restart the level')}</b><span>${tr('coûte une vie','costs one life')}</span></div><button id="mRestart">${tr('Rejouer','Replay')}</button></div>
-  <div class="row"><div class="tx"><b>${tr('Son','Sound')}</b><span>${sound?tr('activé','on'):tr('coupé','off')}</span></div><button id="mSound">${sound?tr('Couper','Turn off'):tr('Activer','Turn on')}</button></div>
-  <div class="row"><div class="tx"><b>${tr('Langue','Language')}</b><span>${tr('Français','English')}</span></div><button id="mLang">${tr('English','Français')}</button></div>
-  ${NATIVE?`<div class="row"><div class="tx"><b>${tr('Mes achats','My purchases')}</b><span>${tr('récupérer un achat déjà payé','restore a purchase you already paid for')}</span></div><button id="mRestore">${tr('Restaurer','Restore')}</button></div>`:''}
-  ${NATIVE&&privacyNeeded?`<div class="row"><div class="tx"><b>${tr('Choix publicitaires','Ad choices')}</b><span>${tr('modifier votre consentement','change your consent')}</span></div><button id="mPriv">${tr('Modifier','Change')}</button></div>`:''}
-  <p class="sm" style="text-align:center"><a href="${tr('https://toboa.fr/atelier-dore/confidentialite.html','https://ducatillonbenjamin-cloud.github.io/atelier-dore/privacy.html')}" style="color:var(--gold)">${tr('Confidentialité','Privacy')}</a></p>`,[{t:tr('Fermer','Close'),f:()=>{}}],true);
+  overlay(`<h2>${tr('Menu','Menu','Menü')}</h2>
+  <div class="row"><div class="tx"><b>${tr('Boutique','Shop','Shop')}</b><span>${tr('jetons, offres, aides','gems, offers, boosters','Juwelen, Angebote, Hilfen')}</span></div><button id="mShop">${tr('Ouvrir','Open','Öffnen')}</button></div>
+  <div class="row"><div class="tx"><b>${tr('Pass Doré','Golden Pass','Goldpass')}</b><span>${save.stars} ${save.stars>1?tr('étoiles gagnées','stars earned','Sterne verdient'):tr('étoile gagnée',save.stars?'star earned':'stars earned',save.stars?'Stern verdient':'Sterne verdient')}</span></div><button id="mPass">${tr('Voir','View','Ansehen')}</button></div>
+  <div class="row"><div class="tx"><b>${tr('Roue de la fortune','Lucky wheel','Glücksrad')}</b><span>${tr('1 tour gratuit chaque jour','1 free spin every day','jeden Tag 1 Gratisdreh')}</span></div><button id="mWheel">${tr('Tourner','Spin','Drehen')}</button></div>
+  <div class="row"><div class="tx"><b>${tr('Cadeau du jour','Daily gift','Tagesgeschenk')}</b><span>${save.lastDaily===today()?tr('déjà récupéré aujourd\'hui','already collected today','heute schon abgeholt'):tr('à récupérer','ready to collect','liegt bereit')}</span></div><button id="mDaily" ${save.lastDaily===today()?'disabled':''}>${tr('Prendre','Claim','Abholen')}</button></div>
+  <div class="row"><div class="tx"><b>${tr('Vies :','Lives:','Leben:')} ${save.lives}/5</b><span>${save.lives<5?tr('prochaine dans ','next one in ','nächstes in ')+nextLifeIn():tr('pleines','full','voll')}</span></div><button class="ad" id="mLife" ${save.lives>=5?'disabled':''}>${tr('+1 (pub)','+1 (ad)','+1 (Werbung)')}</button></div>
+  <div class="row"><div class="tx"><b>${tr('Recommencer le niveau','Restart the level','Level neu starten')}</b><span>${tr('coûte une vie','costs one life','kostet ein Leben')}</span></div><button id="mRestart">${tr('Rejouer','Replay','Neu starten')}</button></div>
+  <div class="row"><div class="tx"><b>${tr('Son','Sound','Ton')}</b><span>${sound?tr('activé','on','an'):tr('coupé','off','aus')}</span></div><button id="mSound">${sound?tr('Couper','Turn off','Ausschalten'):tr('Activer','Turn on','Einschalten')}</button></div>
+  <div class="row"><div class="tx"><b>${tr('Langue','Language','Sprache')}</b><span>Français · English · Deutsch</span></div><button id="mLang">${LANGS[LANG]}</button></div>
+  ${NATIVE?`<div class="row"><div class="tx"><b>${tr('Mes achats','My purchases','Meine Käufe')}</b><span>${tr('récupérer un achat déjà payé','restore a purchase you already paid for','einen bereits bezahlten Kauf wiederherstellen')}</span></div><button id="mRestore">${tr('Restaurer','Restore','Wiederherstellen')}</button></div>`:''}
+  ${NATIVE&&privacyNeeded?`<div class="row"><div class="tx"><b>${tr('Choix publicitaires','Ad choices','Werbeauswahl')}</b><span>${tr('modifier votre consentement','change your consent','deine Einwilligung ändern')}</span></div><button id="mPriv">${tr('Modifier','Change','Ändern')}</button></div>`:''}
+  <p class="sm" style="text-align:center"><a href="${tr('https://toboa.fr/atelier-dore/confidentialite.html','https://ducatillonbenjamin-cloud.github.io/atelier-dore/privacy.html','https://ducatillonbenjamin-cloud.github.io/atelier-dore/datenschutz.html')}" style="color:var(--gold)">${tr('Confidentialité','Privacy','Datenschutz')}</a></p>`,[{t:tr('Fermer','Close','Schließen'),f:()=>{}}],true);
   if($('mRestore'))$('mRestore').onclick=restoreBuys;if($('mPriv'))$('mPriv').onclick=privacyForm;
-  $('mLang').onclick=()=>{save.lang=LANG==='en'?'fr':'en';setLang(save.lang);store.set();renderUI();menu()};
+  $('mLang').onclick=()=>{$('ov').classList.remove('show');pickLang(menu)};
   $('mShop').onclick=shop;$('mPass').onclick=passView;$('mWheel').onclick=wheel;$('mDaily').onclick=()=>daily();
   $('mLife').onclick=()=>showAd(()=>{save.lives=Math.min(MAXL,save.lives+1);store.set();renderUI();if(G.dead)goLevel(G.L);else menu()});
   $('mRestart').onclick=()=>{$('ov').classList.remove('show');if(!G.dead)loseLife();goLevel(G.L)};
@@ -2759,7 +2761,7 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=0;if(drag&&!drag.moved
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(1.5,Math.max(.6,zoom*(e.deltaY>0?1.08:.93)));fit()},{passive:false});
 $('bHint').onclick=()=>{unlockAudio();hint()};
-$('bDriver').onclick=()=>{unlockAudio();if(G.over)return;if(driverMode){driverMode=false;renderUI();return}if(!save.driver)return buyBooster('driver');driverMode=true;renderUI();toast(tr('Tournevis prêt : touchez une vis, même bloquée','Screwdriver ready: tap any screw, even a blocked one'))};
+$('bDriver').onclick=()=>{unlockAudio();if(G.over)return;if(driverMode){driverMode=false;renderUI();return}if(!save.driver)return buyBooster('driver');driverMode=true;renderUI();toast(tr('Tournevis prêt : touchez une vis, même bloquée','Screwdriver ready: tap any screw, even a blocked one','Schrauber bereit: Tippe auf eine Schraube, auch eine blockierte'))};
 $('bMagnet').onclick=()=>{unlockAudio();magnet()};
 $('bMenu').onclick=()=>{unlockAudio();menu()};
 $('cCoins').onclick=$('cGems').onclick=()=>{unlockAudio();shop()};
@@ -2812,16 +2814,16 @@ function start(d,ready){
   pickLang(()=>{welcome();ready&&ready()});
 }
 function pickLang(end){
-  const go=l=>()=>{save.lang=l;setLang(l);store.set();renderUI();end()},p=phoneLang();
-  const fr={t:'Français',p:p==='fr',f:go('fr')},en={t:'English',p:p==='en',f:go('en')};
-  overlay('<h2>Atelier Doré</h2><p lang="fr">Choisissez votre langue</p><p lang="en">Choose your language</p>',p==='fr'?[fr,en]:[en,fr]);
+  const go=l=>()=>{save.lang=l;setLang(l);store.set();renderUI();end()},p=save.lang||phoneLang();
+  const o=[p,...Object.keys(LANGS).filter(l=>l!==p)];
+  overlay('<h2>Atelier Doré</h2><p lang="fr">Choisissez votre langue</p><p lang="en">Choose your language</p><p lang="de">Wähle deine Sprache</p>',o.map(l=>({t:LANGS[l],p:l===p,f:go(l)})));
 }
 function welcome(){
   if(!save.seen)overlay(tr(`<h2>Bienvenue à l'atelier</h2><ul><li>Faites glisser pour tourner l'objet.</li><li>Touchez une vis dégagée : elle se range dans l'écrin de sa couleur.</li><li>Sinon elle attend sur le plateau doré (5 places).</li><li>Quand une pièce n'a plus de vis, elle tombe et libère celles de dessous.</li></ul><p class="sm">Chaque niveau peut être fini sans aide. L'indice est gratuit et illimité.</p>`,
-    `<h2>Welcome to the workshop</h2><ul><li>Swipe to rotate the object.</li><li>Tap an unblocked screw: it goes into the box of the same color.</li><li>If no box matches, it waits on the golden tray (5 slots).</li><li>When a part has no screws left, it falls and frees the ones underneath.</li></ul><p class="sm">Every level can be finished without help. Hints are free and unlimited.</p>`),[{t:tr("Ouvrir l'atelier",'Open the workshop'),p:1,f:()=>{save.seen=true;store.set()}}]);
+    `<h2>Welcome to the workshop</h2><ul><li>Swipe to rotate the object.</li><li>Tap an unblocked screw: it goes into the box of the same color.</li><li>If no box matches, it waits on the golden tray (5 slots).</li><li>When a part has no screws left, it falls and frees the ones underneath.</li></ul><p class="sm">Every level can be finished without help. Hints are free and unlimited.</p>`,`<h2>Willkommen in der Werkstatt</h2><ul><li>Wische, um das Objekt zu drehen.</li><li>Tippe auf eine freie Schraube: Sie wandert in die Schatulle ihrer Farbe.</li><li>Passt keine Schatulle, wartet sie auf der goldenen Ablage (5 Plätze).</li><li>Hat ein Teil keine Schrauben mehr, fällt es ab und gibt die darunter frei.</li></ul><p class="sm">Jedes Level ist ohne Hilfe zu schaffen. Tipps sind gratis und unbegrenzt.</p>`),[{t:tr("Ouvrir l'atelier",'Open the workshop','Werkstatt öffnen'),p:1,f:()=>{save.seen=true;store.set()}}]);
   else if(save.stars>0&&!(G&&G.restored))daily();
 }
-if(navigator.webdriver)window.__T={info:()=>({calls:R.info.render.calls,tri:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures}),get G(){return G},get busy(){return busy},tryScrew,canGo,goLevel,addCases,save:()=>save,setLang,shop,menu,wheel,passView,daily,loseMenu,win,noLives,buyBooster,bonusBox,EN,SHAPES,PAL,DECORS,models:()=>Object.keys(MODEL_BG),store,renderUI,adWhy:typeof adWhy==='function'?adWhy:null,ov:()=>$('ov').classList.contains('show')};
+if(navigator.webdriver)window.__T={info:()=>({calls:R.info.render.calls,tri:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures}),get G(){return G},get busy(){return busy},tryScrew,canGo,goLevel,addCases,save:()=>save,setLang,pickLang,DE,shop,menu,wheel,passView,daily,loseMenu,win,noLives,buyBooster,bonusBox,EN,SHAPES,PAL,DECORS,models:()=>Object.keys(MODEL_BG),store,renderUI,adWhy:typeof adWhy==='function'?adWhy:null,ov:()=>$('ov').classList.contains('show')};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>save);
 // le consentement publicitaire et les pubs attendent le choix de la langue
